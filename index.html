@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="SPIN/AR 三攝影機研究概念展示：A/B 測量 3D 球心、速度及旋轉；C 僅負責眼鏡空間定位與 AR 疊加。14 種球種可互動切換。">
+<meta property="og:title" content="SPIN / AR｜桌球旋轉可視化 3D 模型">
+<meta property="og:description" content="雙外部相機 A/B 估計球體狀態，頭戴 C 只負責 AR 空間對位。互動式立體系統架構、14 種球種與視角。">
+<title>SPIN/AR Lab · A/B 立體測量 + C 頭部定位｜互動 3D 系統</title>
+<style>
+:root{--bg:#07111d;--surface:#101f31;--line:#293b50;--text:#eaf2ff;--sub:#9daec4;--teal:#55e1ca;--amber:#ffd280;--violet:#c7a3ff;--blue:#83baff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 24px;border-bottom:1px solid #23384d;background:#0b1827}
+.brand{display:flex;align-items:center;gap:13px}.brandmark{width:37px;height:37px;border-radius:11px;background:linear-gradient(135deg,#1f9c96,#355fba);display:grid;place-items:center;font-size:21px;font-weight:900}.brand h1{font-size:20px;letter-spacing:.5px;margin:0;line-height:1.1}.brand small{color:var(--sub);font-size:11px;letter-spacing:.1em}.badge{font-size:12px;color:#8ce7d6;border:1px solid #2f786f;background:#10352f;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 71px)}
+.workspace{min-width:0;padding:18px 18px 22px 22px}.viewbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 10px}.viewbar h2{font-size:15px;margin:0;font-weight:650}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button,.btn{background:#16263a;border:1px solid #2e4660;color:#c9d8e8;border-radius:7px;padding:6px 12px;transition:.18s}.tabs button:hover,.btn:hover{border-color:#6c96bb;color:white}.tabs button.active,.btn.primary{background:#1c615e;border-color:#31998d;color:#cafff4}
+.stage{height: min(70vh,720px);min-height:500px;position:relative;background:radial-gradient(ellipse at 54% 38%,#193249 0,#0d1c2c 54%,#091622 100%);border:1px solid #284157;border-radius:14px;overflow:hidden;touch-action:none;user-select:none}
+.stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.stage canvas:active{cursor:grabbing}
+.readout{position:absolute;left:16px;top:16px;padding:13px 15px;background:#0a1828d9;border:1px solid #31516b;border-radius:10px;min-width:195px;pointer-events:none;backdrop-filter:blur(10px)}.readout .eyebrow{font-size:10px;color:#a3bad0;letter-spacing:.16em;font-weight:800}.readout .value{font:700 25px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:#f7fffa;margin:5px 0}.readout .value span{font-size:12px;color:#88d9cc}.readout .small{font-size:12px;color:#a9becf}
+.hint{position:absolute;bottom:15px;left:16px;background:#0a1828d9;border:1px solid #28415d;padding:7px 10px;border-radius:7px;color:#b9c9d9;font-size:12px;pointer-events:none}.corner{position:absolute;right:14px;top:14px;color:#a7bad0;font:700 11px/1.8 ui-monospace,Consolas,monospace;pointer-events:none;text-align:right}.corner b{color:#69eed2}.overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}.anchor{position:absolute;transform:translate(-50%,-115%);background:#101f30ed;border:1px solid var(--accent,#fff);border-radius:7px;padding:3px 8px;white-space:nowrap;color:#f8fcff;font-size:11px;font-weight:750;letter-spacing:.03em;box-shadow:0 3px 15px #0006;pointer-events:auto;cursor:pointer}.anchor::after{content:'';position:absolute;left:50%;top:100%;height:11px;width:1px;background:var(--accent,#fff)}.anchor:hover{background:#284057}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:11px}.metric{border:1px solid #223a51;border-radius:9px;background:#102033;padding:12px 13px}.metric small{display:block;color:#8da8c1;font-size:11px;margin-bottom:3px}.metric strong{font:700 17px ui-monospace,Consolas,monospace;color:#e8faff}
+.sidebar{padding:18px 18px 28px;border-left:1px solid #25384c;background:#0d1b2b;overflow:auto}.sidebar h2{font-size:15px;margin:0 0 8px}.subtext{color:var(--sub);font-size:12px;margin:0 0 14px}.section{border-bottom:1px solid #2a3c50;padding-bottom:19px;margin-bottom:18px}.section:last-child{border-bottom:0}.objlist{display:grid;gap:6px}.obj{width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:#15263a;color:#dceaf8;display:flex;align-items:center;gap:10px}.obj:hover{border-color:#68829b}.obj.selected{border-color:#5fa8a7;background:#1c3743}.dot{width:9px;height:9px;border-radius:50%;background:var(--item);box-shadow:0 0 10px var(--item);flex-shrink:0}.obj .txt{flex:1}.obj span.dim{color:#91a9bd;font-size:11px}.object-detail{border-left:2px solid var(--teal);background:#102c37;margin-top:11px;padding:10px 12px;border-radius:0 6px 6px 0;min-height:74px;color:#b4d2df;font-size:12px}.object-detail strong{color:white;display:block;margin-bottom:3px;font-size:13px}
+.control{margin-top:15px}.control-head{display:flex;justify-content:space-between;gap:8px;color:#b6cbdd;font-size:12px;margin-bottom:6px}.control-head output{font-weight:700;color:white;font-family:ui-monospace,monospace}.control input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}.control select{width:100%;padding:9px 10px;background:#15273b;border:1px solid #39506a;border-radius:7px;color:#eef6ff}.twobuttons{display:flex;gap:8px}.twobuttons button{flex:1;padding:9px 10px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}.check{font-size:12px;color:#c4d8e9;display:flex;gap:8px;align-items:center;cursor:pointer}.check input{width:16px;height:16px;accent-color:var(--teal)}
+.notes{background:#162437;border:1px solid #35506a;border-radius:10px;padding:13px;font-size:12px;color:#adc3d7}.notes strong{color:#d9fdf4}.notes p{margin:0 0 8px}.notes p:last-child{margin:0}.formula{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#08182a;padding:9px;border-radius:6px;color:#b4f6e7;overflow-wrap:anywhere;margin:8px 0}
+.preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 12px}.preset-grid button{font-size:12px;padding:9px 7px;text-align:center;border-radius:8px;border:1px solid #37506a;background:#172b40;color:#d9edf8;min-height:44px}.preset-grid button.active{color:#eafff9;border-color:#45b6a4;background:#1b504c}.preset-grid button:hover{border-color:#89c9c6}.serve-card{background:#12293c;border:1px solid #31536b;border-radius:9px;padding:12px;margin:12px 0}.serve-card .serve-title{color:#f5ffff;font-weight:750;font-size:14px}.serve-card .serve-desc{font-size:12px;color:#b2cbda;margin:6px 0 10px}.serve-card .serve-stat{font-size:11px;color:#9bdccf;font-family:ui-monospace,monospace}.serve-card .serve-warning{font-size:11px;color:#a4bace;margin-top:8px}.spin-track{display:flex;height:7px;background:#263b4d;overflow:hidden;border-radius:99px;margin-top:7px}.spin-track i{display:block;height:100%}.spin-track .horizontal{background:#62d8bf}.spin-track .vertical{background:#ffcf79}.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;color:#9cb4ca;font-size:11px}.legend i{display:inline-block;width:13px;height:3px;vertical-align:middle;margin-right:4px;border-radius:99px}
+.footer{margin-top:13px;color:#8098ac;font-size:12px}.footer b{color:#b8cee1}
+@media(max-width:1020px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{border-left:0;border-top:1px solid #25384c;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sidebar>.section{margin:0}.sidebar>.section:nth-last-child(-n+2){border:0}.stage{height:60vh;min-height:420px}}
+@media(max-width:640px){.header{padding:12px 14px}.brand h1{font-size:17px}.badge{font-size:10px;padding:4px 6px}.workspace{padding:13px}.stage{height:480px;min-height:390px}.readout{left:9px;top:9px;padding:9px 10px;min-width:143px}.readout .value{font-size:20px}.corner{display:none}.hint{left:9px;bottom:8px;font-size:10px}.anchor{font-size:10px;padding:2px 5px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.metric{padding:9px}.metric strong{font-size:13px}.sidebar{display:block;padding:14px}.sidebar>.section{margin-bottom:15px;border-bottom:1px solid #2a3c50;padding-bottom:15px}.viewbar{align-items:flex-start}.viewbar h2{width:100%}}
+
+/* V2 measurement and head-pose architecture */
+.geometry-hint{font-size:12px;color:#e9b976;margin:10px 0 0}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.architecture h2{color:#edfaff}.flow-grid{display:grid;gap:6px}.flowbox{border:1px solid #2b5366;background:#132c3b;padding:11px;border-radius:8px;display:flex;flex-direction:column;gap:5px}.flowbox b{font-size:12px;letter-spacing:.06em;color:#9ff2df}.flowbox span{font-size:12px;color:#b8d0dc;line-height:1.6}.flow-c{border-color:#6e5e8f;background:#26213e}.flow-c b{color:#dcc1ff}.flow-compute{border-color:#42648b}.flow-compute b{color:#a4cbff}.flow-result{border-color:#507b54;background:#1b3631}.flow-arrow{text-align:center;color:#95b6c8;font-size:11px;letter-spacing:.04em}.architecture-note{font-size:11px;color:#a6c0cf;margin:10px 0 0}.ar-hud{position:absolute;bottom:47px;right:15px;max-width:210px;padding:12px;background:#0c1e24e8;border:1px solid #58b59c;border-radius:10px;color:#defcf6;pointer-events:none}.ar-hud[hidden]{display:none}.ar-hud strong,.ar-hud small{display:block}.ar-hud strong{font-size:17px;margin:5px 0}.ar-hud small{font-size:11px;color:#a9d6cd}.ar-pill{font:750 10px/1.2 monospace;color:#9af8c8}.sidebar{grid-auto-flow:row}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-hud{right:8px;bottom:40px;max-width:165px;padding:9px}.ar-hud strong{font-size:13px}.hint{max-width:60%}}
+</style>
+</head>
+<body>
+<header class="header"><div class="brand"><div class="brandmark">◉</div><div><h1>SPIN / AR</h1><small>STEREO MEASUREMENT A/B  ·  HEAD-POSE ALIGNMENT C</small></div></div><div class="badge">● V2 概念模型 · A/B 測球 · C 對位</div></header>
+<div class="layout">
+<main class="workspace">
+  <div class="viewbar"><h2>系統佈署｜3D 空間模型</h2><nav class="tabs" aria-label="觀察角度"><button data-view="orbit" class="active">自由旋轉</button><button data-view="top">俯視</button><button data-view="player">眼鏡 AR 視角</button><button data-view="side">側視</button><button id="resetBtn">重設</button></nav></div>
+  <section class="stage" id="stage" aria-label="可使用滑鼠拖曳旋轉的 3D 桌球系統模型">
+    <canvas id="glcanvas" aria-label="桌球桌、人形球員、3 台攝影機、電腦主機與 3D 追蹤光線"></canvas>
+    <div class="overlay" id="overlay"><button class="anchor" data-target="camA" style="--accent:#58e3d3" aria-label="查看攝影機 A">相機 A</button><button class="anchor" data-target="camB" style="--accent:#ffcb78">相機 B</button><button class="anchor" data-target="camC" style="--accent:#c69aff">眼鏡相機 C</button><button class="anchor" data-target="compute" style="--accent:#80b7ff">運算主機</button><button class="anchor" data-target="ball" style="--accent:#fff2bc">球體</button></div>
+    <div class="readout"><div class="eyebrow">A+B ESTIMATED BALL STATE / 示意</div><div class="value" id="speedDisplay">4,200 <span>RPM</span></div><div class="small" id="spinDisplay">上旋 · 模擬數值，非實測</div><div class="small" id="serveMode" style="margin-top:4px;color:#9fead8">一般回球</div></div>
+    <div class="corner">X <b>桌長</b><br>Y <b>高度</b><br>Z <b>桌寬</b></div>
+    <div class="hint">⟲ 左鍵旋轉　⊕ 滾輪縮放　⇥ 右鍵平移｜切「眼鏡 AR 視角」看 C 對位結果</div>
+    <div class="ar-hud" id="arHud" hidden><span class="ar-pill">AR DISPLAY • C 頭部定位</span><strong id="hudSpin">上旋 4,200 RPM</strong><small>球的位置、速度和旋轉都由 A + B 估計；C 不負責測旋轉。</small></div>
+  </section>
+  <div class="metrics"><div class="metric"><small>3D 球心座標 (m)</small><strong id="coords">+1.10, +1.06, +0.00</strong></div><div class="metric"><small>兩外部相機視線夾角</small><strong id="baselineAngle">—</strong></div><div class="metric"><small>球狀態測量端</small><strong>A + B</strong></div><div class="metric"><small>示意球速（m/s）</small><strong id="ballVelocity">—</strong></div></div>
+  <p class="geometry-hint" id="geometryHint">A/B 的視線夾角是幾何精度線索，不代表旋轉辨識品質。</p>
+  <div class="legend"><span><i style="background:#6cebc9"></i>發球球路（示意）</span><span><i style="background:#ffd280"></i>球桌落點</span><span><i style="background:#55e1ca"></i>相機 A 視線</span><span><i style="background:#ffd280"></i>相機 B 視線</span><span><i style="background:#c7a3ff"></i>眼鏡 C → 桌面定位標記</span><span><i style="background:#f7f3d1"></i>3D 桌球 / 模擬旋轉</span></div>
+  <div class="footer">設計版本：<b>A/B 專注球體量測；C 專注頭部定位與世界座標對位</b>。目前不連接任何攝影機，所有速度與 RPM 均為示意。<br>桌球桌按標準比例建模：<b>2.74 × 1.525 × 0.76 m</b>；球體真實直徑 <b>40 mm</b>，為便於觀看已放大顯示。硬體位置均為初步概念配置。</div>
+</main>
+<aside class="sidebar">
+  <section class="section architecture"><h2>00 / V2 資料流與分工</h2><p class="subtext">目標是將重量、畫素和高速需求留給固定的 A/B，相機 C 只做定位。</p><div class="flow-grid"><div class="flowbox flow-a"><b>CAM A + CAM B</b><span>同步影像 → 球心 3D<br>速度向量 v<br>球面紋理 → 角速度 ω、RPM</span></div><div class="flow-arrow">↓ 球體狀態 x, v, ω</div><div class="flowbox flow-compute"><b>運算電腦</b><span>融合估計 / 時間戳<br>延遲補償 / 預測位置</span></div><div class="flow-arrow">↑ 世界座標 ↔ 眼鏡座標</div><div class="flowbox flow-c"><b>CAM C + IMU</b><span>辨識固定桌面標記<br>估算眼鏡 6DoF 姿態<br>不參與球面高速辨識</span></div><div class="flow-arrow">↓ 眼鏡投影校正</div><div class="flowbox flow-result"><b>AR 眼鏡顯示</b><span>球旁 3D 旋轉箭頭 + RPM<br>與真實桌球即時對位</span></div></div><p class="architecture-note">提示：A/B 只需兩台即可三角定位，但能否可靠算出旋轉，還取決於可見商標/圖案、曝光、幀率和鏡頭解析度。</p></section>
+  <section class="section"><h2>01 / 系統元件</h2><p class="subtext">點選元件查看用途。也可以在 3D 視窗中點擊標籤。</p>
+   <div class="objlist">
+    <button class="obj selected" data-target="ball" style="--item:#fff1bb"><span class="dot"></span><span class="txt">桌球 <span class="dim">/ 3D 位置、旋轉</span></span>›</button>
+    <button class="obj" data-target="camA" style="--item:#55e1ca"><span class="dot"></span><span class="txt">外部攝影機 A <span class="dim">/ 定位＋球面旋轉</span></span>›</button>
+    <button class="obj" data-target="camB" style="--item:#ffd280"><span class="dot"></span><span class="txt">外部攝影機 B <span class="dim">/ 定位＋球面旋轉</span></span>›</button>
+    <button class="obj" data-target="camC" style="--item:#c7a3ff"><span class="dot"></span><span class="txt">眼鏡攝影機 C <span class="dim">/ 姿態定位，不測旋轉</span></span>›</button>
+    <button class="obj" data-target="compute" style="--item:#80b7ff"><span class="dot"></span><span class="txt">影像運算電腦 <span class="dim">/ 狀態融合＋時間同步</span></span>›</button>
+    <button class="obj" data-target="player" style="--item:#9fb1c2"><span class="dot"></span><span class="txt">球員與 AR 顯示 <span class="dim">/ 使用者</span></span>›</button>
+   </div><div class="object-detail" id="detail"><strong>桌球｜待追蹤目標</strong>可切換側上、側下、勾手與其他發球。球路、3D 旋轉軸與 RPM 都是教學示意，不是攝影機實測。</div>
+  </section>
+  <section class="section"><h2>02 / 動態模擬</h2><p class="subtext">調整來球路徑與旋轉，觀察 A/B 的兩條測量視線、C 對桌面標記的定位視線。</p>
+   <div class="twobuttons"><button class="btn primary" id="playBtn" type="button">⏸ 暫停飛行</button><button class="btn" id="stepBtn" type="button">↺ 回到起點</button></div>
+   <div class="control"><div class="control-head"><label for="progress">球的飛行進度</label><output id="progressOut">35%</output></div><input id="progress" type="range" min="0" max="100" value="35"></div>
+   <div class="control"><div class="control-head"><label for="rpm">旋轉速度（模擬）</label><output id="rpmOut">4,200 RPM</output></div><input id="rpm" type="range" min="0" max="10000" step="100" value="4200"></div>
+   <div class="control"><div class="control-head"><label for="spinType">球種與發球技術</label></div>
+     <select id="spinType">
+       <optgroup label="一般球種（非發球）"><option value="top">上旋 Topspin</option><option value="back">下旋 Backspin</option><option value="sideR">右側旋 Sidespin +</option><option value="sideL">左側旋 Sidespin −</option></optgroup>
+       <optgroup label="基本發球"><option value="sideTop">側上旋發球</option><option value="sideBack">側下旋發球</option><option value="sideTopL">反向側上旋發球</option><option value="sideBackL">反向側下旋發球</option><option value="noSpin">不轉發球</option></optgroup>
+       <optgroup label="發球動作／手法"><option value="hookTop">勾手側上旋發球 Hook</option><option value="hookBack">勾手側下旋發球 Hook</option><option value="hookSide">勾手純側旋發球 Hook</option><option value="pendulumBack">擺短側下旋發球 Pendulum</option><option value="reverseTop">逆側上旋發球 Reverse</option></optgroup>
+     </select>
+   </div>
+   <div class="preset-grid" aria-label="快速切換發球球種">
+      <button type="button" data-preset="sideBack">↘ 側下旋</button><button type="button" data-preset="sideTop">↗ 側上旋</button>
+      <button type="button" data-preset="hookBack">↶ 勾手側下</button><button type="button" data-preset="hookTop">↶ 勾手側上</button>
+   </div>
+   <div class="serve-card" aria-live="polite"><div class="serve-title" id="serveTitle">上旋</div><div class="serve-desc" id="serveDesc">旋轉軸與球路會跟著切換。</div><div class="serve-stat" id="spinComponents">上旋 100%｜側旋 0%</div><div class="spin-track" aria-hidden="true"><i class="horizontal" id="componentSide" style="width:0%"></i><i class="vertical" id="componentTop" style="width:100%"></i></div><div class="serve-warning">勾手是發球手法，不代表固定的旋轉；相同手法可發側上、側下或近似不轉。旋轉箭頭採慢動作示意。</div></div>
+  </section>
+  <section class="section"><h2>03 / 相機佈署</h2><p class="subtext">可調整外部相機的架設位置，測試立體視覺幾何。</p>
+   <div class="control"><div class="control-head"><label for="camHeight">外部相機高度</label><output id="camHeightOut">1.65 m</output></div><input id="camHeight" type="range" min="0.95" max="2.4" step="0.05" value="1.65"></div>
+   <div class="control"><div class="control-head"><label for="camDist">相機到桌邊的水平距離</label><output id="camDistOut">0.95 m</output></div><input id="camDist" type="range" min="0.4" max="2.5" step="0.05" value="0.95"></div>
+   <div class="checks"><label class="check"><input id="rays" type="checkbox" checked>顯示 A/B 測球、C 定位線</label><label class="check"><input id="netGrid" type="checkbox" checked>顯示球網格</label><label class="check"><input id="labels" type="checkbox" checked>顯示元件標籤</label><label class="check"><input id="floorGrid" type="checkbox" checked>顯示地面格線</label><label class="check"><input id="trajectory" type="checkbox" checked>顯示球路與落點</label></div>
+  </section>
+  <section class="section"><h2>04 / 重要幾何觀念</h2><div class="notes"><p><strong>不是三個圓交點，而是三條視線。</strong>普通單眼相機僅由影像像素，通常只能推得目標所在的視線方向；單靠一張影像不知道球有多遠。</p><div class="formula">A + B → 3D position p(t) → velocity v(t)<br>A + B + visible texture → spin axis ω / RPM<br>C + IMU + world markers → head pose T(world→glasses)<br>AR: project predicted p to display pixels</div><p>至少兩台<strong>已校正、同步且彼此有基線距離</strong>的相機，才能透過三角測量估算球心位置。<strong>C 不需要看清高速旋轉的球</strong>。眼鏡 C 可以看固定的桌面標記，再配合 IMU 估計眼鏡的<strong>位置、方向和顯示投影</strong>。</p><p><strong>注意：</strong><strong>只有球心軌跡不等於量到旋轉 RPM。</strong>A/B 必須看得到球面可追蹤紋理，並有足夠高的時間解析度和短曝光，才有機會獨立推算旋轉；兩台相機不能保證任意球種皆可測得。</p><p><strong>發球示意：</strong>兩個黃圈分別是發球方與接球方的落點；球路形狀是可視化設計曲線，不是高精度空氣動力模擬。勾手的紫色弧線只代表揮拍動作方向。</p></div></section>
+</aside>
+</div>
+<script>
+(()=>{
+'use strict';
+const stage=document.getElementById('stage'),canvas=document.getElementById('glcanvas');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})||canvas.getContext('experimental-webgl',{antialias:true});
+const ctx=gl?null:canvas.getContext('2d');
+if(!ctx&&!gl){stage.innerHTML='<div style="padding:40px">此瀏覽器不支援 3D Canvas 顯示。</div>';return;}
+if(ctx){let hint=document.querySelector('.hint');hint.textContent+=' · 2D Canvas 立體投影模式'}
+const $=(id)=>document.getElementById(id);
+const vs=`attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uModel;uniform mat4 uViewProj;varying vec3 vNormal;varying vec3 vWorld;void main(){vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=mat3(uModel)*aNormal;gl_Position=uViewProj*w;}`;
+const fs=`precision mediump float;varying vec3 vNormal;varying vec3 vWorld;uniform vec4 uColor;uniform float uUnlit;void main(){vec3 n=normalize(vNormal);float diff=max(dot(n,normalize(vec3(-0.45,0.95,0.65))),0.0);float lit=mix(0.63+0.37*diff,1.0,uUnlit);vec3 rgb=uColor.rgb*lit;gl_FragColor=vec4(rgb,uColor.a);}`;
+const lvs=`attribute vec3 aPosition;attribute vec3 aColor;uniform mat4 uViewProj;varying vec3 vColor;void main(){gl_Position=uViewProj*vec4(aPosition,1.0);vColor=aColor;}`;
+const lfs=`precision mediump float;varying vec3 vColor;uniform float uOpacity;void main(){gl_FragColor=vec4(vColor,uOpacity);}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+function prog(a,b){let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,a));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,b));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}
+let meshProgram=gl?prog(vs,fs):null,lineProgram=gl?prog(lvs,lfs):null;
+const U=gl?{mesh:{model:gl.getUniformLocation(meshProgram,'uModel'),vp:gl.getUniformLocation(meshProgram,'uViewProj'),color:gl.getUniformLocation(meshProgram,'uColor'),unlit:gl.getUniformLocation(meshProgram,'uUnlit'),pos:gl.getAttribLocation(meshProgram,'aPosition'),norm:gl.getAttribLocation(meshProgram,'aNormal')},line:{vp:gl.getUniformLocation(lineProgram,'uViewProj'),opacity:gl.getUniformLocation(lineProgram,'uOpacity'),pos:gl.getAttribLocation(lineProgram,'aPosition'),color:gl.getAttribLocation(lineProgram,'aColor')}}:null;
+const C={floor:[.061,.12,.18],floorLine:[.14,.24,.32],table:[.065,.45,.63],tableEdge:[.018,.22,.32],white:[.91,.95,.95],net:[.76,.87,.90],steel:[.39,.53,.66],darkSteel:[.17,.29,.41],camA:[.35,.89,.81],camB:[1,.81,.49],camC:[.77,.61,1],computer:[.49,.73,1],shirt:[.27,.57,.77],pants:[.18,.27,.39],skin:[.80,.63,.54],ball:[1,.975,.80]};
+const V={add:(a,b)=>a.map((n,i)=>n+b[i]),sub:(a,b)=>a.map((n,i)=>n-b[i]),mul:(a,s)=>a.map(n=>n*s),dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.hypot(...a),unit:a=>{let n=Math.hypot(...a);return n<1e-8?[0,1,0]:a.map(v=>v/n)}};
+function matI(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])}
+function matMul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}
+function matT(p){const o=matI();o[12]=p[0];o[13]=p[1];o[14]=p[2];return o}
+function matS(s){const o=matI();o[0]=s[0];o[5]=s[1];o[10]=s[2];return o}
+function compose(p,s){return matMul(matT(p),matS(s))}
+function oriented(pos,right,up,front,scale=[1,1,1]){let m=matI();for(let i=0;i<3;i++){m[i]=right[i]*scale[0];m[i+4]=up[i]*scale[1];m[i+8]=front[i]*scale[2]}m[12]=pos[0];m[13]=pos[1];m[14]=pos[2];return m}
+function segmentMat(a,b,r){let d=V.sub(b,a),ln=V.len(d);let up=V.unit(d),axis=Math.abs(up[1])<.93?[0,1,0]:[0,0,1];let right=V.unit(V.cross(axis,up)),front=V.unit(V.cross(right,up));return oriented(V.mul(V.add(a,b),.5),right,up,front,[r,ln,r])}
+function matPerspective(fov,aspect,near,far){let f=1/Math.tan(fov/2),m=new Float32Array(16);m[0]=f/aspect;m[5]=f;m[10]=(far+near)/(near-far);m[11]=-1;m[14]=2*far*near/(near-far);return m}
+function matLook(eye,at){let z=V.unit(V.sub(eye,at)),x=V.unit(V.cross([0,1,0],z)),y=V.cross(z,x);let m=matI();m[0]=x[0];m[4]=x[1];m[8]=x[2];m[12]=-V.dot(x,eye);m[1]=y[0];m[5]=y[1];m[9]=y[2];m[13]=-V.dot(y,eye);m[2]=z[0];m[6]=z[1];m[10]=z[2];m[14]=-V.dot(z,eye);return m}
+function pushFace(v,n,arr,norm){for(let k of v){arr.push(...k);norm.push(...n)}}
+function boxGeom(){let p=[],n=[];let a=-.5,b=.5;let faces=[{n:[0,0,1],v:[[a,a,b],[b,a,b],[b,b,b],[a,a,b],[b,b,b],[a,b,b]]},{n:[0,0,-1],v:[[b,a,a],[a,a,a],[a,b,a],[b,a,a],[a,b,a],[b,b,a]]},{n:[1,0,0],v:[[b,a,b],[b,a,a],[b,b,a],[b,a,b],[b,b,a],[b,b,b]]},{n:[-1,0,0],v:[[a,a,a],[a,a,b],[a,b,b],[a,a,a],[a,b,b],[a,b,a]]},{n:[0,1,0],v:[[a,b,b],[b,b,b],[b,b,a],[a,b,b],[b,b,a],[a,b,a]]},{n:[0,-1,0],v:[[a,a,a],[b,a,a],[b,a,b],[a,a,a],[b,a,b],[a,a,b]]}];faces.forEach(f=>pushFace(f.v,f.n,p,n));return [p,n]}
+function ballGeom(steps=22,rings=14){let p=[],n=[];for(let i=0;i<rings;i++){let t1=Math.PI*i/rings,t2=Math.PI*(i+1)/rings;for(let j=0;j<steps;j++){let a1=2*Math.PI*j/steps,a2=2*Math.PI*(j+1)/steps;let xyz=(t,a)=>[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)];let q=[xyz(t1,a1),xyz(t2,a1),xyz(t2,a2),xyz(t1,a1),xyz(t2,a2),xyz(t1,a2)];for(let z of q){p.push(...z);n.push(...z)}}}return [p,n]}
+function cylGeom(sides=20,top=.5,bottom=-.5){let p=[],n=[];for(let j=0;j<sides;j++){let t1=2*Math.PI*j/sides,t2=2*Math.PI*(j+1)/sides, x1=Math.cos(t1),z1=Math.sin(t1),x2=Math.cos(t2),z2=Math.sin(t2);let q=[[x1,bottom,z1],[x2,bottom,z2],[x2,top,z2],[x1,bottom,z1],[x2,top,z2],[x1,top,z1]];let ns=[[x1,0,z1],[x2,0,z2],[x2,0,z2],[x1,0,z1],[x2,0,z2],[x1,0,z1]];q.forEach((a,i)=>{p.push(...a);n.push(...ns[i])});for(const [x,yy,nm] of [[1,top,[0,1,0]],[-1,bottom,[0,-1,0]]]){let ar=x>0?[[0,yy,0],[x1,yy,z1],[x2,yy,z2]]:[[0,yy,0],[x2,yy,z2],[x1,yy,z1]];pushFace(ar,nm,p,n)}}return [p,n]}
+function createGeo(data){let [pos,norm]=data,geo={count:pos.length/3,posCpu:pos,normCpu:norm};if(gl){geo.positions=gl.createBuffer();geo.normals=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,geo.positions);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,geo.normals);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(norm),gl.STATIC_DRAW)}return geo}
+let geo={box:createGeo(boxGeom()),sphere:createGeo(ballGeom()),cyl:createGeo(cylGeom())};
+let objects=[],linesStatic=[],linesDynamic=[];
+function obj(shape,p,s,color,tag,alpha=1,unlit=0){let o={geo:geo[shape],m:compose(p,s),color,tag,alpha,unlit};objects.push(o);return o}
+function rod(a,b,r,color,tag,alpha=1){let o={geo:geo.cyl,m:segmentMat(a,b,r),color,tag,alpha,unlit:0};objects.push(o);return o}
+function edge(a,b,color,arr=linesStatic){arr.push({a,b,color})}
+function rgb(hex){return hex}
+function makeStatic(){objects=[];linesStatic=[];
+ // Ground and court (real physical dimensions in metres)
+ obj('box',[0,-.053,0],[9.9,.09,7.5],C.floor,'floor');
+ for(let x=-4.8;x<=4.8;x+=.4)edge([x,-.004,-3.6],[x,-.004,3.6],C.floorLine);
+ for(let z=-3.6;z<=3.6;z+=.4)edge([-4.8,-.004,z],[4.8,-.004,z],C.floorLine);
+ // Table frame and surface
+ obj('box',[0,.700,0],[2.78,.070,1.565],C.tableEdge,'table');
+ obj('box',[0,.747,0],[2.74,.026,1.525],C.table,'table');
+ for(let z of [-.745,.745]){edge([-1.36,.761,z],[1.36,.761,z],C.white)}
+ for(let x of [-1.357,1.357])edge([x,.761,-.755],[x,.761,.755],C.white);
+ edge([-1.36,.761,0],[1.36,.761,0],C.white);
+ // Two deliberately enlarged reference markers: C uses these to localize glasses relative to the table.
+ for(const [xx,zz] of [[-1.22,-.54],[-1.22,.54]]){obj('box',[xx,.785,zz],[.19,.009,.19],C.darkSteel,'marker');obj('box',[xx,.792,zz],[.145,.009,.145],C.white,'marker');for(const [dx,dz] of [[-.037,-.037],[.037,.037]])obj('box',[xx+dx,.798,zz+dz],[.045,.008,.045],C.darkSteel,'marker')} 
+ for(let x of [-1.10,1.10])for(let z of [-.57,.57]){rod([x,.67,z],[x,.06,z],.026,C.darkSteel,'table');obj('box',[x,.054,z],[.075,.035,.075],C.steel,'table')}
+ for(let z of [-.57,.57])rod([-1.1,.42,z],[1.1,.42,z],.018,C.darkSteel,'table');
+ // Net posts and mesh wires
+ for(let z of [-.812,.812]){rod([0,.761,z],[0,.915,z],.013,C.steel,'net');obj('sphere',[0,.915,z],[.022,.022,.022],C.white,'net')}
+ edge([0,.915,-.82],[0,.915,.82],C.white);
+ edge([0,.762,-.82],[0,.762,.82],C.net);
+ for(let z=-.78;z<=.79;z+=.09)edge([0,.764,z],[0,.913,z],C.net);
+ for(let y=.781;y<.914;y+=.034)edge([0,y,-.805],[0,y,.805],C.net);
+ // Human: positioned in front at near baseline
+ obj('box',[-2.11,1.24,0],[.24,.51,.40],C.shirt,'player');
+ obj('sphere',[-2.11,1.71,0],[.139,.165,.136],C.skin,'player');
+ rod([-2.11,1.08,-.12],[-2.12,.53,-.17],.085,C.pants,'player');rod([-2.12,.53,-.17],[-2.20,.12,-.17],.071,C.pants,'player');
+ rod([-2.11,1.08,.12],[-2.05,.52,.17],.085,C.pants,'player');rod([-2.05,.52,.17],[-2.15,.12,.19],.071,C.pants,'player');
+ obj('box',[-2.13,.085,-.17],[.30,.12,.145],C.darkSteel,'player');obj('box',[-2.13,.085,.18],[.30,.12,.145],C.darkSteel,'player');
+ rod([-2.09,1.48,-.22],[-1.9,1.20,-.34],.07,C.shirt,'player');rod([-1.9,1.20,-.34],[-1.69,1.08,-.20],.055,C.skin,'player');
+ rod([-2.09,1.48,.22],[-2.2,1.20,.29],.07,C.shirt,'player');rod([-2.2,1.20,.29],[-2.25,1.02,.36],.052,C.skin,'player');
+ rod([-1.68,1.12,-.20],[-1.55,1.28,-.20],.021,[.62,.47,.27],'player');
+ obj('sphere',[-1.48,1.34,-.20],[.06,.16,.122],[.68,.13,.19],'player');
+ // AR glasses facing +X direction
+ obj('box',[-1.96,1.758,0],[.036,.064,.27],C.darkSteel,'camC');
+ for(let z of [-.080,.08])obj('box',[-1.941,1.756,z],[.015,.052,.093],[.14,.61,.64],'camC');
+ obj('sphere',[-1.908,1.756,-.014],[.027,.028,.027],C.camC,'camC',1,1);
+ // Computing unit off the table, to side of player
+ obj('box',[-2.20,.38,2.04],[.40,.70,.48],C.darkSteel,'compute');
+ obj('box',[-2.20,.40,1.791],[.30,.45,.012],[.09,.17,.26],'compute');
+ for(let y of [.23,.35,.47])obj('sphere',[-2.22,y,1.781],[.015,.015,.016],C.computer,'compute',1,1);
+ rod([-2.23,.76,2.04],[-2.23,.90,2.04],.018,C.steel,'compute');
+ obj('box',[-2.23,1.047,2.04],[.08,.31,.47],C.steel,'compute');
+ obj('box',[-2.185,1.047,2.04],[.009,.267,.42],[.12,.43,.54],'compute',1,1);
+ // Ground ring under player
+ for(let a=0;a<36;a++){let t=a*Math.PI*2/36,t2=(a+1)*Math.PI*2/36;edge([-2.12+.40*Math.cos(t),.004,.4*Math.sin(t)],[-2.12+.40*Math.cos(t2),.004,.4*Math.sin(t2)],[.19,.34,.41])}
+}
+let camPositions={camA:[.58,1.65,-1.71],camB:[-.3,1.65,1.71],camC:[-1.908,1.756,-.014]};
+const anchors={camA:document.querySelector('.anchor[data-target="camA"]'),camB:document.querySelector('.anchor[data-target="camB"]'),camC:document.querySelector('.anchor[data-target="camC"]'),compute:document.querySelector('.anchor[data-target="compute"]'),ball:document.querySelector('.anchor[data-target="ball"]')};
+// top: 旋轉向量的 Z 軸分量（對向你飛來的球，上旋取正）
+// side: 旋轉向量的 Y 軸分量。正負代表相反的側旋軸向，不預設左右撇子的叫法。
+const PRESETS={
+ top:{name:'上旋球',top:1,side:0,serve:false,desc:'一般上旋來球；球表面前上方朝接球者移動。'},
+ back:{name:'下旋球',top:-1,side:0,serve:false,desc:'一般下旋來球；旋轉軸方向與上旋相反。'},
+ sideR:{name:'正向側旋球',top:0,side:1,serve:false,desc:'沿垂直軸自轉，主要展示側向角速度。'},
+ sideL:{name:'反向側旋球',top:0,side:-1,serve:false,desc:'與正向側旋相反的垂直軸角速度。'},
+ sideTop:{name:'側上旋發球',top:.58,side:.82,serve:true,desc:'上旋與側旋同時存在。示意中球越過球網後，可能因旋轉產生側向偏移。'},
+ sideBack:{name:'側下旋發球',top:-.58,side:.82,serve:true,desc:'下旋與側旋同時存在。回球時除了判斷下沉效果，也要注意側向反彈。'},
+ sideTopL:{name:'反向側上旋發球',top:.58,side:-.82,serve:true,desc:'上旋不變、側旋反向；觀察 3D 旋轉軸如何翻轉。'},
+ sideBackL:{name:'反向側下旋發球',top:-.58,side:-.82,serve:true,desc:'下旋與反向側旋的組合。'},
+ noSpin:{name:'不轉發球',top:0,side:0,serve:true,desc:'旋轉速度預設為 0 RPM。可用來比較「看起來像有旋」和實際旋轉。',defaultRpm:0},
+ hookTop:{name:'勾手側上旋發球',top:.55,side:-.83,serve:true,hook:true,desc:'勾手（Hook）描述的是發球的揮拍動作，不是單一旋轉種類。這裡示範勾手帶側上旋。'},
+ hookBack:{name:'勾手側下旋發球',top:-.55,side:-.83,serve:true,hook:true,desc:'同樣使用勾手發球動作，但拍面摩擦方向不同，改成側下旋。'},
+ hookSide:{name:'勾手純側旋發球',top:0,side:-1,serve:true,hook:true,desc:'勾手動作也能以側旋為主，並非一定要包含上旋或下旋。'},
+ pendulumBack:{name:'擺短側下旋發球',top:-.72,side:.70,serve:true,pendulum:true,desc:'示意鐘擺式發球，以側旋與下旋的組合為主；並非實際力學軌跡測量。'},
+ reverseTop:{name:'逆側上旋發球',top:.64,side:-.77,serve:true,reverse:true,desc:'示意反向摩擦的側上旋發球，角速度方向與一般側上旋的側旋分量相反。'}
+};
+let state={progress:.35,rpm:4200,type:'top',playing:true,rays:true,net:true,labels:true,floor:true,trajectory:true,selected:'ball',camH:1.65,camDist:.95};
+const detail={ball:['桌球｜待追蹤目標','球的位置 p、速度 v、角速度 ω 和 RPM 計畫由 A/B 兩台固定高速相機完成。現在的球路、箭頭與 RPM 均為示意，非實測。'],camA:['外部攝影機 A｜左側','與 B 同步拍球心和商標/圖案。定位需要鏡頭內參與外參校正；旋轉需要足夠像素、短曝光與可追蹤的球面紋理。'],camB:['外部攝影機 B｜右側','與 A 組成立體視覺：同步、三角定位球心，連續定位求球速。與 A 多視角觀測旋轉標記；當標記被遮擋時可能只能回報無法判定。'],camC:['眼鏡攝影機 C｜球員移動視角','只負責眼鏡在桌球桌世界座標中的位置與朝向（6DoF）。可配合 IMU 與桌邊固定 AprilTag 標記，無須用 C 估計球速與旋轉。'],compute:['影像運算電腦｜整合與顯示','主要接收 A/B 高速影像，完成 3D 球心、速度 v、旋轉向量 ω，並附時間戳。結合 C 回報的頭部姿態，預測顯示時刻的球位後傳給眼鏡。'],player:['球員｜頭戴式 AR 顯示','接收主機算出的球位和旋轉，使用 C+IMU 得到的頭部姿態，投影到顯示器左右眼。還需要眼-相機外參標定與延遲補償。']};
+function select(k){state.selected=k;document.querySelectorAll('.obj').forEach(n=>n.classList.toggle('selected',n.dataset.target===k));$('detail').innerHTML='<strong>'+detail[k][0]+'</strong>'+detail[k][1]}
+document.querySelectorAll('[data-target]').forEach(e=>e.addEventListener('click',()=>select(e.dataset.target)));
+function ballPoint(t){
+ const p=PRESETS[state.type];t=Math.max(0,Math.min(1,t));
+ if(!p.serve)return [1.10-2.22*t,1.105+.24*Math.sin(Math.PI*t)+.02*Math.sin(3*Math.PI*t),(.12+.12*p.side)*Math.sin(2*Math.PI*t)];
+ // 發球模型：先在發球方桌面落一次（t=.225），越過球網，再在接球方落一次（t=.76）。
+ // 高度與橫向位移都是說明用設計曲線，並非解析 Magnus 力或碰撞的物理引擎。
+ let y;
+ if(t<=.225){const q=t/.225;y=.79+.39*Math.pow(1-q,1.55)}
+ else if(t<=.76){const q=(t-.225)/(.76-.225);y=.79+.30*Math.sin(Math.PI*q)}
+ else{const q=(t-.76)/.24;y=.79+.23*q-.065*q*q}
+ const z=.02+ .03*t + .24*p.side*(t*t) + .06*Math.sin(Math.PI*t)*p.side;
+ return [1.23-2.48*t,y,z];
+}
+function addServeVisuals(){
+ if(!state.trajectory)return;
+ const p=PRESETS[state.type],n=85;
+ for(let i=0;i<n;i++){
+   let a=ballPoint(i/n),b=ballPoint((i+1)/n),col=p.serve?C.camA:C.white;
+   if(i%5!==4)edge(a,b,col,linesDynamic);
+ }
+ if(p.serve){
+  for(let t of [.225,.76]){
+   let b=ballPoint(t);obj('sphere',[b[0],.782,b[2]],[.034,.009,.034],C.camB,'bounce',1,1);
+   for(let j=0;j<28;j++){
+    const a=j*Math.PI*2/28,aa=(j+1)*Math.PI*2/28,r=.104;
+    edge([b[0]+r*Math.cos(a),.78,b[2]+r*Math.sin(a)],
+         [b[0]+r*Math.cos(aa),.78,b[2]+r*Math.sin(aa)],C.camB,linesDynamic);
+   }
+  }
+ }
+}
+function addServingPlayer(){
+ if(!PRESETS[state.type].serve)return;
+ // 簡化版對手站位，專門幫助辨認發球方與接球方。
+ obj('box',[1.98,1.28,0],[.28,.55,.41],[.28,.37,.52],'server');
+ obj('sphere',[1.98,1.72,0],[.14,.16,.14],C.skin,'server');
+ rod([1.98,1.04,-.12],[2.04,.16,-.15],.078,C.pants,'server');
+ rod([1.98,1.04,.12],[1.94,.16,.19],.078,C.pants,'server');
+ rod([1.96,1.48,-.21],[1.65,1.27,-.31],.057,C.shirt,'server');
+ rod([1.65,1.27,-.31],[1.56,1.23,-.18],.045,C.skin,'server');
+ rod([1.98,1.46,.23],[1.83,1.24,.31],.055,C.shirt,'server');
+ rod([1.83,1.24,.31],[1.60,1.27,.22],.043,C.skin,'server');
+ rod([1.56,1.23,-.18],[1.51,1.17,-.18],.019,[.62,.47,.27],'server');
+ obj('sphere',[1.50,1.15,-.18],[.035,.13,.10],[.77,.17,.23],'server');
+ const preset=PRESETS[state.type];if(preset.hook&&state.trajectory){
+  // 勾手動作的拍面揮動弧線（動作示意，非球的旋轉軌跡）
+  const center=[1.57,1.24,-.18],r=.23;
+  for(let i=0;i<25;i++){
+    const a=-.7+i/24*1.45,aa=-.7+(i+1)/24*1.45;
+    edge([center[0]+r*Math.sin(a),center[1]+r*Math.cos(a),center[2]],
+         [center[0]+r*Math.sin(aa),center[1]+r*Math.cos(aa),center[2]],C.camC,linesDynamic);
+  }
+ }
+}
+function cameraObjects(b){camPositions.camA=[.58,state.camH,-(.7625+state.camDist)];camPositions.camB=[-.30,state.camH,(.7625+state.camDist)];
+ for(let [key,color] of [['camA',C.camA],['camB',C.camB]]){
+  let p=camPositions[key],f=V.unit(V.sub(b,p)),right=V.unit(V.cross([0,1,0],f)),up=V.cross(f,right);
+  const m=oriented(p,right,up,f,[.19,.12,.21]);objects.push({geo:geo.box,m,color:C.darkSteel,tag:key,alpha:1,unlit:0});
+  objects.push({geo:geo.cyl,m:segmentMat(V.add(p,V.mul(f,.106)),V.add(p,V.mul(f,.19)),.051),color,tag:key,alpha:1,unlit:0});
+  objects.push({geo:geo.sphere,m:compose(V.add(p,V.mul(f,.195)),[.038,.038,.038]),color:[.04,.10,.16],tag:key,alpha:1,unlit:0});
+  rod([p[0],p[1]-.08,p[2]],[p[0],.38,p[2]],.024,C.steel,key);
+  for(let a of [0,2.094,4.188])rod([p[0],.39,p[2]],[p[0]+.32*Math.cos(a),.045,p[2]+.32*Math.sin(a)],.015,C.darkSteel,key);
+  objects.push({geo:geo.sphere,m:compose([p[0],p[1]-.1,p[2]],[.04,.04,.04]),color,tag:key,alpha:1,unlit:1});
+ }
+}
+function makeBall(b,clock){objects.push({geo:geo.sphere,m:compose(b,[.045,.045,.045]),color:C.ball,tag:'ball',alpha:1,unlit:.37});
+ objects.push({geo:geo.sphere,m:compose(V.add(b,[.011,.014,.035]),[.010,.010,.010]),color:[.21,.43,.54],tag:'ball',alpha:1,unlit:.1});
+ // Ground projection at accurate XY position, visual only
+ const shadow=[b[0],.005,b[2]];for(let j=0;j<32;j++){let a=j*2*Math.PI/32,a2=(j+1)*2*Math.PI/32,r=.15;edge(V.add(shadow,[r*Math.cos(a),0,r*Math.sin(a)]),V.add(shadow,[r*Math.cos(a2),0,r*Math.sin(a2)]),[.37,.57,.64],linesDynamic)}
+ // 旋轉軸 y=側旋，z=上/下旋；此動畫採慢動作，不能按畫面轉動頻率讀取 RPM。
+ const p=PRESETS[state.type],axis=V.unit([0,p.side,p.top]);
+ if(state.rpm<1||(!p.top&&!p.side))return;
+ const temp=Math.abs(V.dot(axis,[1,0,0]))<.9?[1,0,0]:[0,0,1];
+ const u=V.unit(V.cross(axis,temp)),v=V.unit(V.cross(axis,u));
+ const radius=.123,phase=clock*(.35+Math.min(1.6,state.rpm/5000));
+ const onRing=a=>V.add(b,V.add(V.mul(u,radius*Math.cos(a)),V.mul(v,radius*Math.sin(a))));
+ for(let i=0;i<52;i++){let a=phase+i/52*1.72*Math.PI,aa=phase+(i+1)/52*1.72*Math.PI;edge(onRing(a),onRing(aa),C.ball,linesDynamic)}
+ let angle=phase+1.72*Math.PI,head=onRing(angle),tangent=V.unit(V.add(V.mul(u,-Math.sin(angle)),V.mul(v,Math.cos(angle))));
+ const radial=V.unit(V.sub(head,b)),tail=V.sub(head,V.mul(tangent,.045));
+ edge(head,V.add(tail,V.mul(radial,.026)),C.ball,linesDynamic);edge(head,V.sub(tail,V.mul(radial,.026)),C.ball,linesDynamic);
+ // 3D 旋轉軸（角速度方向）
+ edge(V.sub(b,V.mul(axis,.17)),V.add(b,V.mul(axis,.17)),C.camC,linesDynamic);
+}
+const lineBuf=gl?gl.createBuffer():null;const MAX_LINE_VERT=16000;let lineCount=0;let cpuLines=[];
+function bindLines(b){let L=[];for(let e of linesStatic){if(!state.floor&&e.color===C.floorLine)continue;if(!state.net&&e.color===C.net)continue;L.push(e)}
+ if(state.rays){let list=[['camA',C.camA],['camB',C.camB]];for(let [name,color] of list){let start=camPositions[name],d=V.sub(b,start);for(let i=0;i<24;i+=2){let p=V.add(start,V.mul(d,i/24)),q=V.add(start,V.mul(d,(i+1)/24));L.push({a:p,b:q,color})}}
+ // C observes stable fiducial markers instead of attempting to read the ball spin.
+ for(let target of [[-1.22,.82,-.54],[-1.22,.82,.54]]){let from=camPositions.camC,delta=V.sub(target,from);for(let i=0;i<22;i+=2)L.push({a:V.add(from,V.mul(delta,i/22)),b:V.add(from,V.mul(delta,(i+1)/22)),color:C.camC})}
+ // Small triangulation point marker
+ for(let axis of [[1,0,0],[0,1,0],[0,0,1]]){let d=V.mul(axis,.072);L.push({a:V.sub(b,d),b:V.add(b,d),color:C.white})}}
+ for(let e of linesDynamic)L.push(e);
+ cpuLines=L;if(!gl)return;
+ let coords=new Float32Array(Math.min(L.length,MAX_LINE_VERT/2)*12);let j=0;for(let e of L){for(let p of [e.a,e.b]){coords.set(p,j);j+=3;coords.set(e.color,j);j+=3}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.bufferData(gl.ARRAY_BUFFER,coords,gl.DYNAMIC_DRAW);lineCount=coords.length/6;
+}
+let view={yaw:-.94,pitch:.43,dist:5.8,target:[-.05,.88,0],mode:'orbit'},vp=matI(),screen={w:1,h:1};
+function setView(which){view.mode=which==='player'?'player':'orbit';$('arHud').hidden=view.mode!=='player';if(which==='top')Object.assign(view,{yaw:-.55,pitch:1.49,dist:6.4,target:[-.1,.75,0]});
+ else if(which==='player')Object.assign(view,{yaw:-1.56,pitch:.17,dist:3.2,target:[.15,1.0,0]});
+ else if(which==='side')Object.assign(view,{yaw:.02,pitch:.26,dist:6.5,target:[0,.9,0]});
+ else if(which==='reset')Object.assign(view,{yaw:-.94,pitch:.43,dist:5.8,target:[-.05,.88,0]});
+ document.querySelectorAll('.tabs [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===which));
+}
+document.querySelectorAll('.tabs [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$('resetBtn').addEventListener('click',()=>setView('reset'));
+const pointers=new Map();let lastSpan=null;
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastSpan=null});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId),dx=e.clientX-old.x,dy=e.clientY-old.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size>=2){let p=[...pointers.values()],span=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(lastSpan&&span>0)view.dist=Math.min(14,Math.max(2,view.dist*lastSpan/span));lastSpan=span;return}
+ if(e.buttons===2||e.shiftKey){let speed=view.dist*.0017,cy=Math.cos(view.yaw),sy=Math.sin(view.yaw);view.target[0]+=(-cy*dx+sy*dy)*speed;view.target[1]+=dy*speed;view.target[2]+=(sy*dx+cy*dy)*speed}
+ else{view.yaw-=dx*.0065;view.pitch=Math.max(-.12,Math.min(1.54,view.pitch+dy*.005))}view.mode='orbit';$('arHud').hidden=true;document.querySelectorAll('.tabs [data-view]').forEach(b=>b.classList.remove('active'));
+});
+function pointerUp(e){pointers.delete(e.pointerId);lastSpan=null}canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+canvas.addEventListener('wheel',e=>{e.preventDefault();view.dist=Math.max(2.1,Math.min(15,view.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
+function colorUniform(c,a){gl.uniform4f(U.mesh.color,c[0],c[1],c[2],a)}
+function renderMeshes(transparent){gl.useProgram(meshProgram);gl.uniformMatrix4fv(U.mesh.vp,false,vp);
+ for(let o of objects){if((o.alpha<1)!==transparent)continue;if(o.tag==='net'&&!state.net)continue;
+ let color=o.color;if(o.tag===state.selected&&o.tag!=='floor'&&o.tag!=='table'){color=color.map(v=>Math.min(1,v*1.13+.065))}
+ gl.bindBuffer(gl.ARRAY_BUFFER,o.geo.positions);gl.enableVertexAttribArray(U.mesh.pos);gl.vertexAttribPointer(U.mesh.pos,3,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,o.geo.normals);gl.enableVertexAttribArray(U.mesh.norm);gl.vertexAttribPointer(U.mesh.norm,3,gl.FLOAT,false,0,0);
+ gl.uniformMatrix4fv(U.mesh.model,false,o.m);colorUniform(color,o.alpha);gl.uniform1f(U.mesh.unlit,o.unlit||0);gl.drawArrays(gl.TRIANGLES,0,o.geo.count);
+ }}
+function renderLines(){gl.useProgram(lineProgram);gl.uniformMatrix4fv(U.line.vp,false,vp);gl.uniform1f(U.line.opacity,.9);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.enableVertexAttribArray(U.line.pos);gl.vertexAttribPointer(U.line.pos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(U.line.color);gl.vertexAttribPointer(U.line.color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.LINES,0,lineCount)}
+function makeVP(){let rect=stage.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.floor(rect.width*dpr),h=Math.floor(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}screen={w:rect.width,h:rect.height};if(gl)gl.viewport(0,0,w,h);
+ let pos=[view.target[0]+view.dist*Math.cos(view.pitch)*Math.sin(view.yaw),view.target[1]+view.dist*Math.sin(view.pitch),view.target[2]+view.dist*Math.cos(view.pitch)*Math.cos(view.yaw)];let viewMat=view.mode==='player'?matLook(camPositions.camC,[.28,.92,0]):matLook(pos,view.target),proj=matPerspective(Math.PI/3,w/h,.02,100);vp=matMul(proj,viewMat)}
+function project(point){let v=[point[0],point[1],point[2],1],q=[];for(let r=0;r<4;r++)q.push(vp[r]*v[0]+vp[4+r]*v[1]+vp[8+r]*v[2]+vp[12+r]*v[3]);if(q[3]<=0)return null;let x=q[0]/q[3],y=q[1]/q[3],z=q[2]/q[3];if(x<-1.13||x>1.13||y<-1.1||y>1.1||z>1)return null;return {x:(x+1)*.5*screen.w,y:(1-y)*.5*screen.h}}
+function anchorsUpdate(b){let pts={camA:V.add(camPositions.camA,[0,.19,0]),camB:V.add(camPositions.camB,[0,.19,0]),camC:[-1.93,2.03,0],compute:[-2.20,1.39,2.04],ball:V.add(b,[0,.17,0])};for(let k of Object.keys(anchors)){let a=anchors[k],p=project(pts[k]);a.style.display=state.labels&&p?'block':'none';if(p){a.style.left=p.x+'px';a.style.top=p.y+'px';a.style.borderWidth=k===state.selected?'2px':'1px'}}}
+function renderCanvasFallback(){
+ const dpr=Math.min(2,window.devicePixelRatio||1),W=screen.w,H=screen.h;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const prim=[];const hex=c=>`rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`;
+ function pv(p){let q=[vp[0]*p[0]+vp[4]*p[1]+vp[8]*p[2]+vp[12],vp[1]*p[0]+vp[5]*p[1]+vp[9]*p[2]+vp[13],vp[2]*p[0]+vp[6]*p[1]+vp[10]*p[2]+vp[14],vp[3]*p[0]+vp[7]*p[1]+vp[11]*p[2]+vp[15]];if(q[3]<.08)return null;return [(1+q[0]/q[3])*.5*W,(1-q[1]/q[3])*.5*H,q[2]/q[3]]}
+ for(const o of objects){if(o.tag==='floor'||o.tag==='net'&&!state.net)continue;let color=o.color;if(o.tag===state.selected&&o.tag!=='floor'&&o.tag!=='table')color=color.map(v=>Math.min(1,v*1.13+.065));
+  let m=o.m,pp=o.geo.posCpu,nn=o.geo.normCpu;const shade=(i)=>{let nx=nn[i],ny=nn[i+1],nz=nn[i+2],normal=V.unit([m[0]*nx+m[4]*ny+m[8]*nz,m[1]*nx+m[5]*ny+m[9]*nz,m[2]*nx+m[6]*ny+m[10]*nz]);return (o.unlit||0)?1:(.63+.37*Math.max(0,V.dot(normal,V.unit([-.45,.95,.65]))))};
+  for(let i=0;i<pp.length;i+=9){let pts=[],outside=false;for(let j=0;j<9;j+=3){let x=pp[i+j],y=pp[i+j+1],z=pp[i+j+2];let p=[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];let q=pv(p);if(!q){outside=true;break}pts.push(q)}if(outside)continue;
+   if(pts.every(q=>q[0]<-10)||pts.every(q=>q[0]>W+10)||pts.every(q=>q[1]<-10)||pts.every(q=>q[1]>H+10))continue;
+   let light=shade(i),col=color.map(x=>Math.min(1,x*light));prim.push({kind:'face',pts,z:(pts[0][2]+pts[1][2]+pts[2][2])/3,col:hex(col),a:o.alpha});
+  }
+ }
+ for(const e of cpuLines){let p=pv(e.a),q=pv(e.b);if(!p||!q)continue;prim.push({kind:'line',pts:[p,q],z:(p[2]+q[2])/2,col:hex(e.color),a:e.color===C.floorLine?.32:.8})}
+ prim.sort((a,b)=>b.z-a.z);
+ for(const p of prim){ctx.globalAlpha=p.a;ctx.strokeStyle=p.col;ctx.fillStyle=p.col;if(p.kind==='face'){ctx.beginPath();ctx.moveTo(p.pts[0][0],p.pts[0][1]);ctx.lineTo(p.pts[1][0],p.pts[1][1]);ctx.lineTo(p.pts[2][0],p.pts[2][1]);ctx.closePath();ctx.fill()}else{ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.pts[0][0],p.pts[0][1]);ctx.lineTo(p.pts[1][0],p.pts[1][1]);ctx.stroke()}}
+ ctx.globalAlpha=1;
+}
+function bindUI(){let play=$('playBtn');function playState(){play.textContent=state.playing?'⏸ 暫停飛行':'▶ 播放飛行'}play.addEventListener('click',()=>{state.playing=!state.playing;playState()});$('stepBtn').addEventListener('click',()=>{state.progress=0;$('progress').value='0';state.playing=false;playState()});
+ $('progress').addEventListener('input',e=>{state.progress=Number(e.target.value)/100;state.playing=false;playState()});
+ $('rpm').addEventListener('input',e=>{state.rpm=+e.target.value;$('rpmOut').textContent=state.rpm.toLocaleString('en-US')+' RPM'});
+ function setSpinPreset(key){
+   if(!PRESETS[key])return;
+   state.type=key;state.progress=0;$('spinType').value=key;
+   if(key==='noSpin')state.rpm=0;
+   else if(state.rpm===0)state.rpm=4200;
+   $('rpm').value=state.rpm;$('rpmOut').textContent=state.rpm.toLocaleString('en-US')+' RPM';
+   const p=PRESETS[key],total=Math.abs(p.top)+Math.abs(p.side);
+   const sidePct=total?Math.round(Math.abs(p.side)/total*100):0,topPct=total?100-sidePct:0;
+   $('serveTitle').textContent=p.name;
+   $('serveDesc').textContent=p.desc;
+   $('spinComponents').textContent=total===0?'無旋轉｜0 RPM':
+      (p.top>0?'上旋':p.top<0?'下旋':'無上下旋')+' '+topPct+'%｜'+(p.side>0?'正向側旋':p.side<0?'反向側旋':'無側旋')+' '+sidePct+'%';
+   $('componentSide').style.width=sidePct+'%';$('componentTop').style.width=topPct+'%';
+   document.querySelectorAll('[data-preset]').forEach(b=>{let active=b.dataset.preset===key;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+ }
+ $('spinType').addEventListener('change',e=>setSpinPreset(e.target.value));
+ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setSpinPreset(b.dataset.preset)));
+ setSpinPreset(state.type);state.progress=.35;
+ $('camHeight').addEventListener('input',e=>{state.camH=+e.target.value;$('camHeightOut').textContent=state.camH.toFixed(2)+' m'});
+ $('camDist').addEventListener('input',e=>{state.camDist=+e.target.value;$('camDistOut').textContent=state.camDist.toFixed(2)+' m'});
+ for(let k of [['rays','rays'],['netGrid','net'],['labels','labels'],['floorGrid','floor'],['trajectory','trajectory']])$(k[0]).addEventListener('change',e=>state[k[1]]=e.target.checked)}
+bindUI();makeStatic();select('ball');
+let last=performance.now(),clock=0,frame=0;
+function update(now){let dt=Math.min(.08,(now-last)/1000);last=now;clock+=dt;if(state.playing){state.progress+=dt*.17;if(state.progress>1)state.progress-=1}
+ const b=ballPoint(state.progress);
+ makeStatic();cameraObjects(b);linesDynamic=[];addServeVisuals();addServingPlayer();makeBall(b,clock);
+ bindLines(b);
+ $('progress').value=Math.round(state.progress*100);$('progressOut').textContent=Math.round(state.progress*100)+'%';$('speedDisplay').innerHTML=state.rpm.toLocaleString('en-US')+' <span>RPM</span>';
+ let spinLabel=PRESETS[state.type].name;
+   $('spinDisplay').textContent=spinLabel+' · 示意數值，非實測';
+   $('serveMode').textContent=PRESETS[state.type].serve?'雙落點發球路徑 · 示意':'一般回球 · 示意';
+   anchors.ball.textContent=spinLabel+' · '+state.rpm.toLocaleString('en-US')+' RPM';
+ $('coords').textContent=b.map(n=>(n>=0?'+':'')+n.toFixed(2)).join(', ');
+ // Illustrative velocity from a synthetic trajectory, NOT a live camera measurement. Assumed flight duration = 0.55 s.
+ const t0=Math.max(0,state.progress-.001),t1=Math.min(1,state.progress+.001),bp=ballPoint(t0),bn=ballPoint(t1);
+ const simulatedSpeed=V.len(V.sub(bn,bp))/Math.max(.00001,(t1-t0)*.55);
+ $('ballVelocity').textContent=simulatedSpeed.toFixed(1);
+ $('hudSpin').textContent=spinLabel+' · '+state.rpm.toLocaleString('en-US')+' RPM';
+ let a=V.unit(V.sub(camPositions.camA,b)),c=V.unit(V.sub(camPositions.camB,b)),angle=Math.acos(Math.max(-1,Math.min(1,V.dot(a,c))))*180/Math.PI;$('baselineAngle').textContent=angle.toFixed(1)+'°';$('geometryHint').textContent=(angle<30||angle>145?'⚠ 目前 A/B 視線夾角較極端，立體定位可能比較不穩；請調整佈署。':'A/B 視線夾角 '+angle.toFixed(1)+'°；仍需評估遮擋、像素與標定誤差。');
+ makeVP();if(gl){gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.035,.074,.113,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);
+ renderMeshes(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);renderLines();renderMeshes(true);gl.depthMask(true)}else{renderCanvasFallback()}anchorsUpdate(b);
+ requestAnimationFrame(update)
+}
+requestAnimationFrame(update);
+})();
+</script>
+</body>
+</html>
