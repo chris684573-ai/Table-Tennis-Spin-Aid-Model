@@ -1,0 +1,1165 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIN / AR V3｜完整工程設計書</title><meta name="description" content="桌球AR雙攝影機三維旋轉測量工程設計：晶片、攝影機、立體視覺、旋轉推導、PCB接線、Python與Unity原型。">
+<style>
+:root{--bg:#0b1220;--panel:#121f30;--text:#eaf0f8;--muted:#9fb0c5;--line:#314359;--accent:#62dbcf;--good:#a8e5ab}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.85}
+a{color:#76d8ff;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{padding:24px max(20px,calc((100% - 1190px)/2));border-bottom:1px solid var(--line);background:#101b2b}
+header .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px} .brand{font-size:24px;font-weight:750;letter-spacing:.05em}.version{font-size:13px;background:#24453f;color:#bdf6ea;padding:6px 12px;border-radius:99px}.lede{margin-top:14px;color:var(--muted);max-width:820px}
+header .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.btn{display:inline-flex;border-radius:9px;border:1px solid #37617b;padding:10px 14px;font-size:14px;background:#102b3c;color:#d8f4ff}
+.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:28px;max-width:1210px;margin:auto;padding:26px 20px 80px}aside{min-width:0;align-self:start;position:sticky;top:20px;padding:16px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}aside .caption{color:var(--muted);font-size:12px;padding:4px 12px 9px}aside a{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.4;padding:10px 10px;color:#cad9e9;border-radius:8px}aside a:hover{background:#203047;text-decoration:none}aside a span{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}input.search{width:100%;font:inherit;border:1px solid #4a5d76;background:#0c1929;border-radius:9px;color:var(--text);padding:10px 12px;margin-bottom:10px}
+main{min-width:0}.hero{padding:23px;border:1px solid #3e615c;background:#122a2b;border-radius:13px;margin-bottom:24px}.hero strong{color:#9af6cf}.hero p{margin:8px 0 0}.topology{width:100%;border:1px solid #2a4861;border-radius:12px;margin-bottom:20px}
+.chapter{margin-bottom:29px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;overflow-wrap:break-word;scroll-margin-top:12px}.chapter h1{font-size:24px;margin:0 0 20px;color:#ffffff;line-height:1.35}.chapter h2{font-size:21px;line-height:1.4;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid #344b64;color:#9fece7}.chapter h3{font-size:17px;color:#c7d9ef;margin-top:23px}.chapter p{margin:11px 0}.chapter blockquote{border-left:4px solid #ffd38a;background:#382d1e;padding:7px 15px;margin:16px 0}.chapter blockquote p{margin:5px 0}.chapter code{font-family:'Cascadia Code',Consolas,monospace;color:#d0eed7;word-break:break-word;background:#173027;padding:2px 4px;border-radius:4px;font-size:.88em}.chapter pre{white-space:pre;overflow:auto;border:1px solid #34465c;border-radius:9px;background:#081521;padding:15px;line-height:1.5;tab-size:2}.chapter pre code{background:transparent;color:#dfebf3;padding:0;font-size:13px}.chapter ul,.chapter ol{padding-left:26px}.chapter li{margin:7px 0}.chapter table{border-collapse:collapse;min-width:540px;width:100%;font-size:13px}.chapter table th,.chapter table td{border:1px solid #354c61;padding:8px 10px;text-align:left;vertical-align:top}.chapter table th{background:#21384b;color:#e8fbff}.chapter table tr:nth-child(even){background:#16293a}.chapter table{display:block;overflow-x:auto}.chapter strong{color:#ffdc9d}.hide{display:none!important}.chapter a{word-break:break-all}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:14px 10px}aside{position:static;max-height:none}.chapter{padding:18px 14px}.chapter h1{font-size:21px}.brand{font-size:21px}header{padding:20px 16px}.topology{display:none}}
+@media print{body{background:white;color:black}.layout{display:block;padding:0}header,aside,.topology,.hero{display:none!important}.chapter{background:white;border:0;padding:0;margin:0;page-break-before:always}.chapter h1,.chapter h2,.chapter strong{color:black}.chapter pre{background:#f6f8fa;color:#000;white-space:pre-wrap}.chapter pre code,.chapter code{background:#eff2f3;color:#222}.chapter table{display:table;min-width:0;width:100%;font-size:10px}.chapter table td,.chapter table th{border-color:#aaa}.chapter blockquote{background:#eee;border-color:#aaa}}
+</style></head><body>
+<header><div class="top"><span class="brand">◉ SPIN / AR　|　Engineering Dossier</span><span class="version">V3 · 2026-12-05</span></div>
+<div class="lede">兩台外部高速相機 A/B 分析桌球三維位置、速度與球面旋轉；眼鏡 C + IMU 專注 6DoF 對位。研究級設計規格、數學推導、線路和可執行原型。</div>
+<div class="actions"><a class="btn" href="index.html">↗ 返回 3D 互動模型</a><a class="btn" href="README.md">專案 README</a><a class="btn" href="docs/03_數學推導與演算法.md">數學推導原始檔</a></div></header>
+<div class="layout"><aside><div class="caption">快速搜尋工程內容</div><input class="search" id="search" type="search" aria-label="搜尋所有章節" placeholder="例如：Kabsch、GPIO、校正"><div class="caption" id="searchStatus" aria-live="polite">完整顯示所有章節</div><div class="caption">文件目錄</div><a href="#chapter1"><span>01</span>SPIN/AR V3｜工程需求、物理限制與系統架構</a><a href="#chapter2"><span>02</span>A/B/C 硬體設計、光學視野與採購建議</a><a href="#chapter3"><span>03</span>幾何、旋轉、預測及 AR 數學完整推導</a><a href="#chapter4"><span>04</span>硬體接線、同步訊號、電源與示波器驗證</a><a href="#chapter5"><span>05</span>Python → 工業攝影機 → Unity AR 的軟體工程規格</a><a href="#chapter6"><span>06</span>測試計畫、驗收指標、風險紀錄</a><a href="#chapter7"><span>07</span>研究來源（以官方文件、公開論文為主）與可信範圍</a><a href="#chapter8"><span>08</span>設計決策、分階段成本與效能方案</a></aside>
+<main><div class="hero"><strong>研究狀態宣告：</strong>完整原型程式已提供可執行合成測試，但真實高速相機／自動球面標記辨識／AR空間顯示尚未實體整合。普通白球的轉速辨識不保證可行。<p>先用測量門＋標記球建立可靠 ground truth，達標後再購買眼鏡與擴大場域。</p></div>
+<img class="topology" src="assets/architecture.svg" alt="A、B 高速相機與同步器、中央電腦、6DoF AR眼鏡架構圖">
+<section id="chapter1" class="chapter" aria-label="SPIN/AR V3｜工程需求、物理限制與系統架構"><h1>SPIN/AR V3｜工程需求、物理限制與系統架構</h1>
+<p><strong>文件性質</strong>：截至 2026-12-05 的研究型方案。<strong>不是已完成的可上場產品</strong>。先以桌邊 A/B 相機、電腦和眼鏡 C（只定位）實現，再研究縮小體積。程式碼中的合成測試可以執行；真機性能尚未實驗驗證。</p>
+<h2>1. 需求定義與成功標準</h2>
+<p>目標：在對手擊球至球員回擊的短時間內，提供球體的三維位置、速度、角速度及可信度；眼鏡將旋轉方向箭頭和 RPM 放到<strong>球旁</strong>，不遮住球。</p>
+<p>採用統一的<strong>桌面世界座標</strong> W（單位 m）：桌面中心是原點，球桌沿長邊向接球員為 <strong>+X</strong>，面向對手時球員右方為 <strong>+Y</strong>，桌面法線向上為 <strong>+Z</strong>。此為右手系。桌面為 z=0，桌面下的地板 z=-0.76。</p>
+<p>2026 ITTF 規定：桌面長 2.74m，寬 1.525m，離地 0.76m；球網頂端離桌面 0.1525m；球直徑 0.040m、質量 0.0027kg。</p>
+<p>工作範圍採「先局部、再全場」：</p>
+<ul>
+<li><strong>M0（可行性）</strong>：印記標記球，固定轉台或手拋球，先解出 3D ω、RPM，與光電轉速計/編碼器比對。</li>
+<li><strong>M1（雙目）</strong>：A/B 同步取像，能在固定 0.4–0.6m 寬的視野<strong>量測區</strong>內得到 p、v、ω；落點、回球不在此階段保證。</li>
+<li><strong>M2（即時）</strong>：在線上運作；目標 3D 位置誤差 P95 &lt; 10mm，旋轉 RPM 誤差 P95 &lt; 15%，旋轉軸誤差 P95 &lt; 20°，有效顯示延遲 P95 &lt; 50ms。<strong>這些是設計驗收目標，不是既有成果</strong>。</li>
+<li><strong>M3（AR）</strong>：真實世界座標與眼鏡座標對齊，眼鏡抖動時標記穩定，且失敗時自動隱藏。</li>
+<li><strong>M4（普通球）</strong>：不使用特殊標記，只觀測原廠商標；此階段屬<strong>高風險研究</strong>，A/B 兩台不保證成功。必要時放棄「只有兩台」的硬性限制或加入事件攝影機/主動光學追蹤。</li>
+</ul>
+<p>測試順序：<strong>位置 → 速度 → 有標記球旋轉 → 時序 → AR → 普通球</strong>。避免花錢購買眼鏡之後才發現 A/B 無法辨識表面特徵。</p>
+<h2>2. A/B/C 嚴格分工</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[相機 A\nGlobal shutter] --&gt; S[同步 / 標定]
+    B[相機 B\nGlobal shutter] --&gt; S
+    S --&gt; D[球心 / 表面標記偵測]
+    D --&gt; T[雙目三角化 / 姿態估計]
+    T --&gt; F[Kalman 時間濾波\n速度與旋轉向量]
+    F --&gt; P[延遲補償 / 可信度閘門]
+    C[眼鏡 C + IMU\n6DoF頭部定位] --&gt; X[桌面坐標 ↔ AR 坐標]
+    P --&gt; X
+    X --&gt; H[光學透視眼鏡\n箭頭+RPM]
+</code></pre>
+<p><strong>A/B</strong> 是視覺測量系統，C 不負責高速球的表面辨識。C 利用其內建的 SLAM / IMU 與固定定位點，估計眼鏡在世界中的 6DoF 姿態；顯示器完成 3D→2D 投影。</p>
+<h3>特別重要：只有兩台相機不等於必然能量到轉速</h3>
+<ul>
+<li>對於<strong>均勻白色球</strong>，任意旋轉都產生完全相同的外觀，旋轉在數學上是<strong>不可觀測的</strong>（unobservable）。球心三維軌跡和球速也無法唯一反推 ω。</li>
+<li>具<strong>原廠商標</strong>的球：當商標剛好轉到背面、兩個視角都看不見商標時，角速度可能暫時不可觀測。</li>
+<li>具<strong>特殊非對稱散點</strong>的球：可以從同一時間不同標記對應，以及不同時間的球面取向估計 3D 旋轉，適合第一版。</li>
+<li>兩台固定相機同時「覆蓋整張桌 + 球面特寫」有視野/像素衝突。第一版將量測視野做成有限的<strong>測量門（measurement gate）</strong>，不宣稱覆蓋每一球。</li>
+</ul>
+<h2>3. 外部硬體與使用情境</h2>
+<pre><code class="language-text">                  發球方 / 對手                  接球方 / 玩家
+  -X  &lt;------------------------ 網子 ------------------------&gt; +X
+
+             [相機 A]    ← 觀測重疊區 →   [相機 B]
+                    \          ●球         /
+                     \         │          /
+                        USB3→[電腦]←USB3
+                                  │
+                           Wi-Fi UDP (研發)
+                                  ↓
+                         [AR 眼鏡定位 C+IMU]
+                                  ↓
+                         球旁箭頭 /  RPM
+</code></pre>
+<p>推薦把兩台放在球桌同一側、不同的 X 位置，略高於桌面，對準<strong>對手半場靠近球網的預定測量區</strong>。這是為了讓 A、B 看到比較多重疊的球面標記；放在桌兩側（180° 對望）雖然易做球心三角化，兩個視角常看到不同半球，<strong>球面標記共同可見性反而差</strong>。</p>
+<p><strong>初始架設座標（只作幾何起點，需用實際視場重新設計）：</strong> A=(-0.75,-1.7,1.55)、B=(+0.85,-1.7,1.55) m；A/B 分別看向 (0.1,0,0.32)m。此配置是合成資料示例，不代表球桌全幅可見，也不是最終優化結果。</p>
+<h2>4. 資料規格與時間戳</h2>
+<p>每次量測輸出：</p>
+<pre><code class="language-json">{
+  &quot;schema&quot;: 1,
+  &quot;frame_id&quot;: 42,
+  &quot;capture_time_ns&quot;: 123456789000000,
+  &quot;p&quot;: [0.42, 0.05, 0.22],
+  &quot;v&quot;: [8.2, -0.6, -0.4],
+  &quot;omega&quot;: [50.0, 420.0, 85.0],
+  &quot;rpm&quot;: 4119.78,
+  &quot;confidence&quot;: 0.88,
+  &quot;unit&quot;: &quot;m,m/s,rad/s&quot;
+}
+</code></pre>
+<p>上述值是<strong>資料格式示例</strong>（其中 RPM 應由程式依 ω 動態計算，示例不要當真實測量）。<code>capture_time_ns</code> 使用運算主機 monotonic clock，若跨設備比較必須做時鐘對時。每個封包使用 <code>frame_id</code> 去除逆序或過期的資料。若 C 只收 UDP，不應假設兩台設備 <code>monotonic_ns</code> 有相同時間原點。</p>
+<h2>5. 延遲預算和人的反應</h2>
+<p>設對手擊球後距離你的擊球點 L=2.0m，平均速度 v=12m/s，飛行時間粗估 <code>L/v≈167ms</code>（忽略阻力、拋物線、彈跳）。量測門若在這段軌跡的中間，留給使用者的有效反應時間更短。設計參考預算：</p>
+<table>
+<thead>
+<tr>
+  <th>模組</th>
+  <th style="text-align:right">建議研發預算（非實測）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A/B 曝光、收集 5–10 個影像幀</td>
+  <td style="text-align:right">10–20 ms</td>
+</tr>
+<tr>
+  <td>擷取、球心/標記辨識</td>
+  <td style="text-align:right">5–10 ms</td>
+</tr>
+<tr>
+  <td>姿態、濾波、預測</td>
+  <td style="text-align:right">1–5 ms</td>
+</tr>
+<tr>
+  <td>主機到眼鏡通訊</td>
+  <td style="text-align:right">2–8 ms</td>
+</tr>
+<tr>
+  <td>眼鏡定位與渲染排程</td>
+  <td style="text-align:right">10–20 ms</td>
+</tr>
+<tr>
+  <td><strong>端到端可能落點</strong></td>
+  <td style="text-align:right"><strong>28–63 ms（需量測確認）</strong></td>
+</tr>
+</tbody>
+</table>
+<p>毫秒級延遲仍不代表人能在回球前讀懂一串數字；應研究「一眼可讀」的色彩／箭頭與人機實驗。</p>
+<h2>6. 關鍵風險與決策點</h2>
+<table>
+<thead>
+<tr>
+  <th>風險</th>
+  <th>失敗現象</th>
+  <th>應對與放行條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>球面特徵不足</td>
+  <td>只有 p/v，ω=未知</td>
+  <td>第一版用非對稱標記球；對普通球回傳「不可觀測」</td>
+</tr>
+<tr>
+  <td>視場太窄</td>
+  <td>飛過相機卻無法看到球</td>
+  <td>先定義量測區，測成功率；擴大全桌需更高像素/更多相機</td>
+</tr>
+<tr>
+  <td>反光/曝光不足</td>
+  <td>表面糊成一片</td>
+  <td>短曝光 + 無頻閃高亮度漫射 LED</td>
+</tr>
+<tr>
+  <td>USB3 頻寬</td>
+  <td>大量遺失幀</td>
+  <td>使用分立 USB3 控制器、ROI、ring buffer</td>
+</tr>
+<tr>
+  <td>兩台時間不同步</td>
+  <td>三角化位置漂移</td>
+  <td>共用硬體 trigger、以幀 ID 和 camera timestamp 配對</td>
+</tr>
+<tr>
+  <td>眼鏡座標飄移</td>
+  <td>箭頭偏離球</td>
+  <td>AprilTag 世界錨點、6DoF、定期重定位、失配自動隱藏</td>
+</tr>
+<tr>
+  <td>視野遮擋/安全</td>
+  <td>看不清球或撞到人</td>
+  <td>研發階段先錄影或空場低速測試，正式對打前做安全驗證</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>研究倫理與用途：眼鏡輔助以<strong>訓練/研究</strong>為先，不預設可用於正式比賽；配戴者必須能直接看見真實球桌，運動時不應以影像透視 VR 裝置作為唯一視野。</p>
+</blockquote>
+</section><section id="chapter2" class="chapter" aria-label="A/B/C 硬體設計、光學視野與採購建議"><h1>A/B/C 硬體設計、光學視野與採購建議</h1>
+<h2>1. 第一版具體 BOM（先做桌邊實驗）</h2>
+<table>
+<thead>
+<tr>
+  <th>角色</th>
+  <th>推薦的具體器件</th>
+  <th style="text-align:right">數量</th>
+  <th>核心規格/理由</th>
+  <th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A/B 高速相機</td>
+  <td><strong>Teledyne FLIR Blackfly S BFS-U3-04S2M-C</strong></td>
+  <td style="text-align:right">2</td>
+  <td>Sony <strong>IMX287</strong>；<strong>720×540、Mono、Global shutter、522 FPS、C-mount、USB3</strong>；硬體 trigger</td>
+  <td>廠商線上標示 <strong>US$361/台</strong>（2026-12 檢索；未含稅運鏡頭）</td>
+</tr>
+<tr>
+  <td>鏡頭</td>
+  <td><strong>C-mount 8mm、12mm、16mm</strong> 可調焦工業鏡頭，各選一種測試</td>
+  <td style="text-align:right">2（建議先借）</td>
+  <td>須涵蓋 1/2.9&quot; sensor；支援短工作距離，手動鎖焦</td>
+  <td>具體型號要視量測區、視角、光照決定；不可只看焦距</td>
+</tr>
+<tr>
+  <td>影像主機</td>
+  <td>現有 Windows/Linux 桌電，<strong>≥6 核 CPU、16–32GB RAM、2個獨立 USB3 控制器</strong></td>
+  <td style="text-align:right">1</td>
+  <td>先用 CPU OpenCV 跑定位，再選配 GPU</td>
+  <td><strong>不必一開始買 Jetson</strong></td>
+</tr>
+<tr>
+  <td>硬體同步器</td>
+  <td><strong>Raspberry Pi Pico 2（RP2350）</strong></td>
+  <td style="text-align:right">1</td>
+  <td>500Hz PWM 輸出同步 rising edge</td>
+  <td>僅做攝影機觸發，非影像處理</td>
+</tr>
+<tr>
+  <td>5V buffer</td>
+  <td><strong>TI SN74AHCT125N（14腳 DIP）</strong></td>
+  <td style="text-align:right">1</td>
+  <td>3.3V CMOS 控制輸入相容、5V邏輯輸出、單通道±8mA保證區間</td>
+  <td>兩輸出分別進 A/B OPTOIN</td>
+</tr>
+<tr>
+  <td>電阻/電容</td>
+  <td>100Ω×2、10kΩ×2、0.1μF×1</td>
+  <td style="text-align:right">1組</td>
+  <td>輸出串聯保護、OE上拉、電源去耦</td>
+  <td>實際驅動電流需實測</td>
+</tr>
+<tr>
+  <td>攝影機 GPIO 線</td>
+  <td><strong>Hirose HR10A-7P-6S(73)</strong> mating cable</td>
+  <td style="text-align:right">2</td>
+  <td>6-pin，參照廠商 pinout</td>
+  <td>不要混用 C/CS 接環</td>
+</tr>
+<tr>
+  <td>相機資料線</td>
+  <td>鎖定式 USB3 Micro-B 與 PC</td>
+  <td style="text-align:right">2</td>
+  <td>個別高速埠</td>
+  <td>USB 延長要驗證訊號與供電</td>
+</tr>
+<tr>
+  <td>光源</td>
+  <td><strong>穩定 DC 供電的高亮度 LED 漫射光</strong>（非雷射）</td>
+  <td style="text-align:right">2～4</td>
+  <td>短曝光 30–100μs 需要大量光</td>
+  <td>避免直接照眼睛，不在活動球員視線閃爍</td>
+</tr>
+<tr>
+  <td>支架</td>
+  <td>鋼製攝影腳架或剛性鋁型材支架</td>
+  <td style="text-align:right">2</td>
+  <td>腳架不能晃動，能鎖定位姿</td>
+  <td>每次移動後重新標定</td>
+</tr>
+<tr>
+  <td>實驗球</td>
+  <td>標準 40mm 白/橘球 + <strong>非對稱點狀實驗球</strong></td>
+  <td style="text-align:right">數顆</td>
+  <td>先控制球面標記來驗證角速度</td>
+  <td>標記可能改變空氣阻力和比賽合規性</td>
+</tr>
+<tr>
+  <td>C 顯示端（選配）</td>
+  <td><strong>XREAL Air 2 Ultra + 相容 Android/Beam Pro</strong></td>
+  <td style="text-align:right">1</td>
+  <td><strong>6DoF、空間錨點、Image Tracking</strong> 可用 SDK；無需靠 C 做高速辨識</td>
+  <td>含環境感測器，但<strong>不是普通 RGB 錄影攝影機</strong></td>
+</tr>
+<tr>
+  <td>另一 XR 開發平台</td>
+  <td><strong>Magic Leap 2</strong></td>
+  <td style="text-align:right">0或1</td>
+  <td>OpenXR/Unity 可讀頭部姿態、空間定位；較昂貴</td>
+  <td>開發驗證用，需考量供應/授權</td>
+</tr>
+</tbody>
+</table>
+<p><strong>現階段必買項目只有同步/影像擷取最小組合。</strong>先借高速相機做視場、清晰度測試，再決定是否購買兩台。Sony Ace 的<strong>9台影像相機加3組事件攝影機</strong>是高端參考，不代表「雙攝影機一樣能達成」的證明。</p>
+<p>替代方案：若只想先學三角化，兩台低價 <strong>global shutter 60～120FPS</strong> 工業相機可先做球心與低速拋球，但<strong>不得</strong>預期可可靠辨識高 RPM。若要做到一般桌球 6,000～9,000 RPM，後期可評估 1,000–2,000FPS 高速工業相機／ROI／事件攝影機；特定型號、觸發規格及報價必須實際詢價。</p>
+<h2>2. 「FPS 多高才夠？」推導</h2>
+<p>令球角速度為 N RPM，轉速 <code>f_r = N/60 (rps)</code>；取像 <code>F FPS</code>，則兩影格間旋轉角：</p>
+<p><code>Δθ = 2π (N/60) (1/F)</code>（rad）</p>
+<p>轉成度數：<code>Δθ_deg = 6 N / F</code>。</p>
+<table>
+<thead>
+<tr>
+  <th>轉速</th>
+  <th style="text-align:right">240FPS</th>
+  <th style="text-align:right">522FPS</th>
+  <th style="text-align:right">1000FPS</th>
+  <th style="text-align:right">2000FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>3000 RPM</td>
+  <td style="text-align:right">75°/幀</td>
+  <td style="text-align:right">34.5°/幀</td>
+  <td style="text-align:right">18°/幀</td>
+  <td style="text-align:right">9°/幀</td>
+</tr>
+<tr>
+  <td>6000 RPM</td>
+  <td style="text-align:right">150°/幀</td>
+  <td style="text-align:right"><strong>69.0°/幀</strong></td>
+  <td style="text-align:right">36°/幀</td>
+  <td style="text-align:right">18°/幀</td>
+</tr>
+<tr>
+  <td>9000 RPM</td>
+  <td style="text-align:right">225°/幀</td>
+  <td style="text-align:right"><strong>103.4°/幀</strong></td>
+  <td style="text-align:right">54°/幀</td>
+  <td style="text-align:right">27°/幀</td>
+</tr>
+</tbody>
+</table>
+<p>一個只有一個點的球很容易遭遇<strong>相位混疊（aliasing）</strong>。注意文獻 SpinDOE 利用特殊標記和時間/空間推估，在 <strong>350FPS 測到 175RPS（10,500 RPM）</strong>，所以「攝影機 FPS 必須高於兩倍 RPS 才能量測所有旋轉」不是嚴格定律；但低幀率對無標記球大幅增加歧義。上述表僅是簡單逐幀追蹤的難度指標。</p>
+<h2>3. 曝光和動態模糊</h2>
+<p>球心移動速度假設 <code>|v| = 15m/s</code>，曝光 <code>t_e = 50µs</code>：</p>
+<p><code>模糊長度≈|v|t_e = 15 × 50×10^-6 = 0.00075m = 0.75mm</code>。</p>
+<p>球的旋轉造成表面切向速度：<code>v_t = ωR = (2π×6000/60)×0.02 ≈ 12.57m/s</code>。</p>
+<p>最壞方向相加估算約 27.6m/s，曝光 50µs 對表面圖案的模糊約 1.38mm；若圖案直徑只有 2mm，會明顯糊。建議測試 <strong>20、30、50、100µs</strong>，實際曝光受光照與鏡頭光圈限制。這款 Blackfly 官方曝光設定下限為 4µs，不代表實際室內環境有足夠光。</p>
+<h2>4. <strong>全桌視野與轉速解碼的幾何衝突（必讀）</strong></h2>
+<p>對固定相機若影像橫向是 <code>W_px</code>，在球所在深度的橫向視野寬 <code>FOV_m</code>，40mm 球的橫向像素直徑約：</p>
+<p><code>D_px = W_px × 0.04 / FOV_m</code>。</p>
+<p>以 720px 相機為例：</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">水平涵蓋區域 FOV</th>
+  <th style="text-align:right">桌球直徑像素</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">整張桌長 2.74m</td>
+  <td style="text-align:right"><strong>10.5 px</strong></td>
+</tr>
+<tr>
+  <td style="text-align:right">1.50m</td>
+  <td style="text-align:right">19.2 px</td>
+</tr>
+<tr>
+  <td style="text-align:right">1.00m</td>
+  <td style="text-align:right">28.8 px</td>
+</tr>
+<tr>
+  <td style="text-align:right">0.60m</td>
+  <td style="text-align:right"><strong>48 px</strong></td>
+</tr>
+<tr>
+  <td style="text-align:right">0.40m</td>
+  <td style="text-align:right">72 px</td>
+</tr>
+</tbody>
+</table>
+<p>若球僅佔 10個像素，辨識細小商標與表面旋轉很不現實。想讓球達到 ≥50px，720px 水平視場應壓到 ≤0.576m，代表兩台固定相機只能穩定監視<strong>局部量測區</strong>。</p>
+<p>更完整公式：在鏡頭近似 pinhole 時，</p>
+<p><code>D_px ≈ (f_mm / pixel_pitch_mm)×(D_ball_m/Z_m)</code>。</p>
+<p>IMX287 <code>pixel_pitch = 6.9µm = 0.0069mm</code>。鏡頭焦距 16mm、球距 2m → <code>D_px≈(16/0.0069)×(0.04/2)=46.4px</code>，同時視場寬 <code>FOV≈720×0.0069×2/16≈0.621m</code>。<strong>放大桌球＝看見更窄區域</strong>；兩台 A/B 無法免費同時解決這項矛盾。</p>
+<h2>5. USB3 頻寬估算</h2>
+<p>單台無壓縮 Mono8：<code>720×540×522×1byte ≈ 202,953,600 bytes/s ≈ 203MB/s</code>；雙台約 <strong>406MB/s</strong>（不含封包與控制開銷）。單一 USB3 5Gbps 標稱理論值為 625MB/s，但實際共享 host controller 加上協議/電源限制未必承受得住。建議<strong>兩個獨立 USB3 controller</strong>，進程中循環緩衝、以 ROI 抽取中心並避免每幀存 PNG。</p>
+<h2>6. 運算晶片與處理器分工</h2>
+<ul>
+<li><strong>感測晶片（A/B）</strong>：Sony IMX287，負責把光變成像素訊號；global shutter 減少滾動快門變形。</li>
+<li><strong>同步微控制器</strong>：RP2350 Pico 2，負責對 A/B 輸出同一時刻的 TTL rising edge；不用處理影像。</li>
+<li><strong>中央運算</strong>：先用既有桌電 CPU 執行 OpenCV 取像、HSV/背景分割、stereoCalibrate、triangulate、Kalman。標記 ID / 姿態可用 SciPy 或 OpenCV solvePnP。</li>
+<li><strong>深度學習運算（未來）</strong>：若使用 CNN 做商標定位/事件流，才評估 NVIDIA RTX GPU 或 Jetson Orin NX 16GB。Jetson 公開規格有最高 100 INT8 TOPS（依型號/功率模式、稀疏計算），不是代表可直接處理 2×522FPS 加 spin CNN。需實際 benchmark。</li>
+<li><strong>顯示端 C</strong>：XREAL 或 Magic Leap 的 6DoF/IMU + GPU 顯示，接收最小化狀態封包；避免傳兩路原始影像到眼鏡。</li>
+</ul>
+<h2>7. 採購前必問供應商的規格</h2>
+<ol>
+<li>兩機硬體外部同步觸發、固定曝光 20~100µs 是否穩定？</li>
+<li>是否有<strong>FrameID 與相機硬體 timestamp</strong>；timestamp 基準和曝光起點為何？</li>
+<li>有效的 522FPS 能否<strong>雙台持續 20秒無丟幀</strong>，USB controller/SDK是否支援？</li>
+<li>鏡頭是否適用 1/2.9&quot; 影像圈、工作距離、像差及光圈？</li>
+<li>是否有已知觸發延遲、同步精度、散熱/供電限制？</li>
+<li>若換高速相機，是否支援 ROI 增幀，ROI 改變內參是否需重新標定？</li>
+</ol>
+<p>價格不要當作報價，至少取得各品牌的<strong>實際可交貨、鏡頭與 GPIO 線材含稅報價</strong>再購買。</p>
+</section><section id="chapter3" class="chapter" aria-label="幾何、旋轉、預測及 AR 數學完整推導"><h1>幾何、旋轉、預測及 AR 數學完整推導</h1>
+<p>全部使用 SI 單位：m、s、kg、rad。固定 W 世界座標：X 對準接球員、Y 接球員右方、Z 桌面向上，球桌中心 z=0。</p>
+<h2>1. 相機透視成像（pinhole）</h2>
+<p>真實球心的世界座標 <code>P_W=[X,Y,Z]^T</code>。世界到相機的剛體轉換：</p>
+<p><code>P_C = R_CW P_W + t_CW = [X_C,Y_C,Z_C]^T</code></p>
+<p>其中 <code>R</code> 是 3×3 旋轉、<code>t</code> 是三維平移。針孔模型依相似三角形，焦距 <code>f</code> 的透視投影為：</p>
+<p><code>x = X_C/Z_C</code>, <code>y = Y_C/Z_C</code>，<code>u = f_x x + c_x</code>，<code>v=f_y y+c_y</code>。</p>
+<p>把 K 寫成</p>
+<pre><code class="language-text">K = [ f_x  s    c_x ]
+    [  0   f_y  c_y ]
+    [  0    0    1  ]
+</code></pre>
+<p>通常 s=0，齊次投影：<code>λ [u,v,1]^T = K [R|t] [X,Y,Z,1]^T</code>。實際鏡頭還有<strong>畸變</strong>：<code>r²=x²+y²</code>，</p>
+<p><code>x_d=x(1+k1 r²+k2 r⁴+k3 r⁶)+2 p1 xy+p2(r²+2x²)</code>，</p>
+<p><code>y_d=y(1+k1 r²+k2 r⁴+k3 r⁶)+p1(r²+2y²)+2 p2 xy</code>。</p>
+<p>因此必須先 <code>cv2.calibrateCamera</code> 得 <code>K,D</code>，並用 <code>cv2.undistortPoints</code> 把偵測到的像素轉為正常化射線，不可以直接拿未校正的 u、v 反推深度。</p>
+<h2>2. 為何兩台能得到三維位置？</h2>
+<p>每個像素提供一條由相機光心 <code>C</code> 出發的視線。已知相機姿態，世界座標中的一條射線：</p>
+<p><code>L_i(λ)= C_i + λ R_i^T K_i^{-1} [u_i,v_i,1]^T</code>。</p>
+<p>對兩個相機，尋找 <code>L_A(λ_A)</code> 與 <code>L_B(λ_B)</code> 最接近的 3D 點，就是<strong>三角測量</strong>。因為有量測雜訊，兩條射線通常不會精確相交，要取最小平方解。</p>
+<p>令 <code>P_i = [R_i|t_i]</code>（使用已去畸變後的標準化像素 x_i,y_i），從 <code>x_i (P_i 的第3列) − (P_i 的第1列)</code> 和 <code>y_i (P_i 的第3列) − (P_i 的第2列)</code> 得到：</p>
+<pre><code class="language-text">A = [ xA*PA[2,:] - PA[0,:] ]
+    [ yA*PA[2,:] - PA[1,:] ]
+    [ xB*PB[2,:] - PB[0,:] ]
+    [ yB*PB[2,:] - PB[1,:] ]
+</code></pre>
+<p>求 <code>min ||A h||</code> 且 <code>||h||=1</code>，由 <strong>SVD</strong> 得最小奇異值對應的右奇異向量 <code>h=[h1,h2,h3,h4]</code>；三維點為 <code>P_W=[h1/h4,h2/h4,h3/h4]</code>。</p>
+<p><strong>品質檢查不可省略</strong>：兩相機深度 Z_C 都須正、射線夾角不能太小、兩台重投影誤差小於實驗門檻、三角化結果在桌球可能範圍內。</p>
+<h2>3. 平行校正雙目（簡化公式）</h2>
+<p>假設雙相機光軸平行、焦距相同、baseline <code>B</code>，左右的水平位置為：</p>
+<p><code>u_L=fX/Z+c_x</code>，<code>u_R=f(X−B)/Z+c_x</code>。</p>
+<p>相減得到視差 <code>d=u_L−u_R=fB/Z</code>，所以</p>
+<p><code>Z=fB/d</code>，<code>X=(u_L−c_x) Z/f</code>，<code>Y=(v_L−c_y) Z/f</code>。</p>
+<p>此式可讓你很直觀知道：<strong>B 太小、d 太小，深度不穩定</strong>。對 <code>Z=fB/d</code> 微分，</p>
+<p><code>dZ/dd=−fB/d²=−Z²/(fB)</code>。</p>
+<p>因此一階誤差傳播近似：</p>
+<p><code>σ_Z≈ Z²/(fB) σ_d</code>。</p>
+<p>示例：<code>Z=2m, f=1000px, B=0.8m, σ_d=0.5px</code>，理想化深度標準差約 <code>2²/(1000×0.8)×0.5=0.0025m=2.5mm</code>。<strong>不是實測精度</strong>，也忽略標定誤差、遮擋與表面偵測誤差。</p>
+<h2>4. 球心偵測如何做？</h2>
+<p>第一階段用橘球對暗色背景：RGB/BGR → HSV → threshold → morphology → contours → circularity <code>4πA/P²</code>、直徑檢查 → sub-pixel 球心。理論更好的定位使用圓弧邊界擬合與視差/深度一致性。桌球被球拍或球員遮擋時，應標記 <code>detected=false</code>，交由 Kalman 在短窗預測，不能把錯誤輪廓當作球。</p>
+<p>若使用白球，需背景減法、形態學、亮度輪廓與小目標檢測模型；簡單 HSV 橘色流程不能套到白球。</p>
+<h2>5. 速度和 Kalman filter</h2>
+<p>速度的最原始定義 <code>v=dp/dt</code>。離散近似：</p>
+<p><code>v_k≈(p_{k+1}−p_{k−1})/(2Δt)</code>。</p>
+<p>因為高FPS相機相鄰影格只有 1～2ms，相機誤差 1mm 就可能造成速度數值不穩，所以採狀態 <code>x=[p_x,p_y,p_z,v_x,v_y,v_z]^T</code>。</p>
+<p>假設短時間速度近似固定：</p>
+<pre><code class="language-text">x(k+1) = F x(k) + w
+F = [ I3  dt*I3 ]
+    [  0     I3  ]
+</code></pre>
+<p>量測 z 只有球心位置：<code>z_k = H x_k + v_k</code>、<code>H=[I3 0]</code>。</p>
+<p>預測：<code>x^- = F x^+</code>，<code>P^-=F P^+ F^T +Q</code>。</p>
+<p>校正：<code>r=z−H x^-</code>，<code>S=H P^- H^T+R</code>，<code>K=P^- H^T S^-1</code>；</p>
+<p><code>x^+=x^-+Kr</code>，<code>P^+=(I−KH)P^-(I−KH)^T+KRK^T</code>（Joseph 形式，數值穩定）。</p>
+<p>本專案 <code>src/spinar/tracking.py</code> 提供 6 維常速 Kalman；正式版要加入空氣阻力、碰桌後切換運動模型及測量共變異估計。</p>
+<h2>6. 旋轉：真正重要的是 3D 姿態而非「球心移動」</h2>
+<p>球體半徑 r=0.02m。假設在球面上畫了多個<strong>有固定 ID 的非對稱標記</strong>，每一點在球自己的座標中是已知 <code>q_i</code>（<code>||q_i||≈r</code>）。某時刻的世界座標：</p>
+<p><code>m_i(t)=R(t)q_i+p(t)</code>。</p>
+<p>透過 A、B 同步看見的標記可以三角化成 <code>m_i</code>；若知道至少三個非共線對應點，可以求球姿態 <code>R(t)</code>。但真實的標記常被球擋住，<strong>「兩台都看得見同一個點」不是必然的</strong>，這是研究難點。另一路方法是各攝影機根據已知 3D 圖案，用 <code>cv2.solvePnPRansac</code> 求 6DoF 位姿，再做時間融合。</p>
+<h3>6.1 Kabsch/SVD 姿態推導</h3>
+<p>要求讓兩組對應點距離平方最小：</p>
+<p><code>E(R,t)=Σ_i ||m_i−(R q_i+t)||²</code>，限制 <code>R^T R=I、det(R)=1</code>。</p>
+<p>取平均 <code>q̄,m̄</code>，對 t 微分令其等於零，得 <code>t=m̄−R q̄</code>；代回使目標變成 <code>Σ ||(m_i−m̄)−R(q_i−q̄)||²</code>。</p>
+<p>定義 <code>H=Σ (q_i−q̄)(m_i−m̄)^T</code>，SVD：<code>H=UΣV^T</code>。最佳剛體旋轉為：</p>
+<p><code>R = V diag(1,1,det(VU^T)) U^T</code>；<code>t=m̄−Rq̄</code>。</p>
+<p>程式在 <code>src/spinar/spin.py:kabsch_pose</code>。需<strong>至少三個非共線</strong>可靠 3D 標記，並評估 residual、ID 對應與圖案的對稱性。已知重複等距點的花紋可能造成錯誤旋轉對應；標記應非對稱。</p>
+<h3>6.2 由姿態差求角速度（三維）</h3>
+<p>相鄰兩次球姿態 <code>R_0,R_1</code>，世界座標下的相對旋轉：</p>
+<p><code>ΔR=R_1 R_0^T</code>。</p>
+<p>有 <code>ΔR=exp([ω]×Δt)</code>。對旋轉矩陣使用對數映射：</p>
+<p><code>ω_vec = Log_SO3(ΔR)/Δt</code>。</p>
+<p>若只想手算，先求</p>
+<p><code>θ=acos((trace(ΔR)−1)/2)</code>，</p>
+<p><code>n=(1/(2sinθ)) [ΔR32−ΔR23, ΔR13−ΔR31, ΔR21−ΔR12]^T</code>，</p>
+<p>所以 <code>ω = (θ/Δt)n</code>。當 θ 接近 0 或 π 時上式會數值不穩，實作選用 <code>scipy.spatial.transform.Rotation.as_rotvec</code>。</p>
+<p><strong>嚴重混疊</strong>：相鄰幀轉角 ≥180° 時，矩陣對數會選擇比較短的旋轉角，可能得到錯誤 RPM；即使 &lt;180°，有重複點、遮擋時也可能誤判。可以利用多幀連續性、非對稱 pattern 與高速鏡頭緩解，不能保證完全解決。</p>
+<h3>6.3 RPM、上/下/側旋的定義</h3>
+<p><code>RPM = ||ω|| × 60/(2π)</code>。</p>
+<p>如 <code>ω=(0,628.32,0) rad/s</code>，則 <code>||ω||=628.32</code>，<code>RPM≈6000</code>。</p>
+<p>同一球在不同飛行方向下的「上旋」分類會改變，因此應以飛行方向 v 作相對定義：</p>
+<p><code>e_forward = [v_x,v_y,0]/sqrt(v_x²+v_y²)</code>，</p>
+<p><code>e_top = z_hat × e_forward</code>，</p>
+<p><code>ω_top = ω · e_top</code>；<strong>正值是上旋，負值是下旋</strong>（符合此世界座標定義）。<code>ω_side=ω · z_hat</code>，正負側旋應在 UI 註明「從接球員視角看」的方向。</p>
+<p>側下旋 = <code>ω_top &lt; 0</code> 且 <code>|ω_side|</code> 顯著；側上旋 = <code>ω_top &gt; 0</code> 且 <code>|ω_side|</code> 顯著。「勾手」表示擊球方式，不能直接由名稱斷定 3D ω 的正負號。另有部分旋轉軸沿著飛行方向（gyrospin/corkscrew），最好保留完整 ω 向量，不硬分類。</p>
+<h2>7. 為何<strong>不能只靠球的彎曲軌跡唯一反算旋轉？</strong></h2>
+<p>飛行滿足牛頓第二定律 <code>m a = F_gravity + F_drag + F_Magnus</code>。若未校準阻力係數、風速、旋轉衰減及初速，反推 ω 可能有很多組參數讓相同的軌跡成立。因此球心三角化不能直接當作球面旋轉的測量。可用 <strong>Magnus 軌跡作額外觀察量</strong>，但它通常是較弱且模型依賴的約束。</p>
+<p>可供後期驗證的簡化模型：</p>
+<p><code>F_D = −(1/2)ρ C_D A |v|v</code>，</p>
+<p><code>F_M = +(1/2)ρ C_L A |v|²(ω_hat × v_hat)</code>，</p>
+<p><code>A=πr²</code>,<code>ω_hat=ω/||ω||</code>, <code>v_hat=v/||v||</code>, <code>g=[0,0,-9.81]</code>，</p>
+<p><code>a = g − (ρ C_D A/(2m))|v|v + (ρ C_L A/(2m))|v|(ω_hat×v)</code>。</p>
+<p><code>C_D</code>、<code>C_L</code> 不是固定常數，與速度、旋轉參數、氣流條件有關；<code>src/spinar/physics.py</code> 的 <code>C_D=0.45</code> 是示意起點、<code>C_L=0</code> 代表預設不考慮 Magnus，<strong>不應用來驗證真實側旋落點</strong>。若要模擬側上/側下旋發球彈跳，還要建立球桌摩擦、法向反彈係數、接觸時角動量變化模型。</p>
+<h2>8. AR 投影和座標對齊</h2>
+<p>外部相機輸出位置 <code>p_W</code>。眼鏡 SLAM 得到 <code>T_SH</code>（由眼鏡 H 座標到其自建的 session S）。透過桌邊 AprilTag / 多點標定解出 <code>T_WS</code>，則眼鏡在世界的變換：</p>
+<p><code>T_WH = T_WS T_SH</code>。</p>
+<p>若顯示眼睛或渲染相機相對頭部的外參是 <code>T_HE</code>，則眼睛在世界的位姿：</p>
+<p><code>T_WE=T_WH T_HE</code>。</p>
+<p>因此球在眼睛相機的座標：</p>
+<p><code>p_E = T_WE^(-1) [p_W;1]</code>。</p>
+<p>投影到螢幕座標：<code>[u,v,1]^T ∝ K_display p_E</code>（AR SDK 通常會處理眼鏡顯示內參與光學校正，不能直接用環境攝影機的 K）。</p>
+<p><strong>桌邊錨點</strong>有助把 W 和 S 對齊，但不保證眼鏡「看到的虛像」與球重合：需要額外的<strong>眼睛/顯示器外參、瞳距（IPD）、配戴偏移、光學畸變</strong>校正。初期把文字放在球旁 3–8cm，比硬要求箭頭精準貼球安全。</p>
+<h3>角度錯誤嚴重性</h3>
+<p>若眼鏡朝向誤差 <code>δα</code> rad、球距 d，橫向錯位：</p>
+<p><code>e≈d tan(δα)≈d δα</code>。</p>
+<p>若 d=2m、頭部誤差 0.5°：<code>e≈2 tan(0.5°)=17.45mm</code>，已接近 40mm 桌球半徑。正式實驗需量測 head pose jitter、SLAM drift、標定偏差與不同眼睛位置下的投影誤差。</p>
+<h2>9. 延遲與時間外推</h2>
+<p>影格在 <code>t_capture</code> 取得，顯示可能在 <code>t_display</code> 才出現。不能直接畫過去的球位置，而要令 <code>Δt=t_display−t_capture</code>：</p>
+<p><code>p_display≈p_capture + v_capture Δt + (1/2)a Δt²</code>。</p>
+<p>粗算 12m/s × 40ms = <strong>48cm</strong>。沒有時間外推，箭頭會落在球後面遠處。之後可採物理模型（含碰桌事件）做短期預測；若預測跨越碰桌、球拍碰撞，不能繼續使用原本的線性速度，應重設 state。</p>
+<p><strong>實務同步</strong>：A/B 用同一硬體 rising edge。主機記錄每幀 camera timestamp+frame ID 並標定為 host monotonic 時間。眼鏡位姿也要匹配預估的顯示時間。Unity 原型只做簡單收到封包後外推，<strong>尚未實作高精度跨裝置時鐘同步</strong>，需於正式版換成 NTP/PTP/自定回報延遲校正。</p>
+<h2>10. 信心度比顯示數字更重要</h2>
+<p><code>confidence = f(reprojection_error, ray_angle, marker_inlier_count, pose_fit_residual, temporal_consistency, calibration_age, latency)</code>。</p>
+<p>保守初始規則：重投影誤差 &gt;2px、射線夾角 &lt;10°、有效標記不足3、相位別名不明、追蹤間斷 &gt;20ms，<strong>不應顯示可信 RPM</strong>。這些門檻是測試起點，不是有根據的固定標準。應在 UI 區分：「僅球位置」、「有球速」、「旋轉可信」、「無法判斷」。</p>
+</section><section id="chapter4" class="chapter" aria-label="硬體接線、同步訊號、電源與示波器驗證"><h1>硬體接線、同步訊號、電源與示波器驗證</h1>
+<blockquote>
+<p>以下針對特定相機 <strong>FLIR BFS-U3-04S2M-C</strong> 與 <strong>Pico 2/RP2350 + TI SN74AHCT125N</strong>。接線依官方 6-pin I/O 文件和晶片資料表制定。<strong>先在不接相機時量測每條輸出，才接上昂貴的攝影機。</strong>其他相機型號的 pinout <strong>不可沿用</strong>。</p>
+</blockquote>
+<h2>A. 系統配線總覽</h2>
+<pre><code class="language-text">                         [電腦 / 主機]
+                    ┌────────┼─────────┐
+         USB3 (資料+供電)    │    USB3 (資料+供電)
+                  ↓          │           ↓
+          [FLIR 相機 A]      │     [FLIR 相機 B]
+               ↑ OPTOIN     │        ↑ OPTOIN
+                 pin2        │        pin2
+                ┌┘          │        └┐
+                │      USB供電/程式      │
+                │        [Pico 2]       │
+                │            │ GP2 PWM   │
+                │      [SN74AHCT125N]   │
+                │         │     │       │
+                └──100Ω──1Y   2Y──100Ω──┘
+                  pin5 OPTO GND  pin5 OPTO GND
+                       └──共用緩衝器GND───┘
+
+ [高亮DC LED] → 照亮中央「測量門」（固定燈，勿讓強光直射球員）
+ [眼鏡 C + IMU] → 6DoF 空間定位 → Wi-Fi 接收主機精簡狀態資料
+</code></pre>
+<p>攝影機用<strong>各自的 USB3</strong> 線接電腦。USB3 電力由主機供應即可，不要另把 5V 誤接入相機的 <code>V_AUX</code>。</p>
+<h2>B. 相機端 GPIO 官方 6-pin Pinout</h2>
+<p>相機母座為 <strong>Hirose HR10A-7R-6PB</strong>，對接插頭 <strong>Hirose HR10A-7P-6S(73)</strong>。廠商 GPIO 線的顏色僅供核對，務必以針腳標號與萬用表確認。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">pin</th>
+  <th>線色（官方線束）</th>
+  <th>官方名稱</th>
+  <th>作用</th>
+  <th>這版使用方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">1</td>
+  <td>綠</td>
+  <td>V_AUX / Line3</td>
+  <td>8–24V 供電或非隔離輸入</td>
+  <td><strong>不用，絕不能接 Pico 5V</strong></td>
+</tr>
+<tr>
+  <td style="text-align:right">2</td>
+  <td>黑</td>
+  <td><strong>OPTOIN / Line0</strong></td>
+  <td>光耦隔離觸發輸入，HIGH 2.6–30V</td>
+  <td><strong>接 5V buffer 脈衝</strong></td>
+</tr>
+<tr>
+  <td style="text-align:right">3</td>
+  <td>紅</td>
+  <td>VOUT / Line2</td>
+  <td>相機 3.3V 輸出 / GPIO</td>
+  <td>不用；<strong>不要接外部電源</strong></td>
+</tr>
+<tr>
+  <td style="text-align:right">4</td>
+  <td>白</td>
+  <td>OPTOOUT / Line1</td>
+  <td>光耦隔離輸出，open drain</td>
+  <td>不用</td>
+</tr>
+<tr>
+  <td style="text-align:right">5</td>
+  <td>藍</td>
+  <td><strong>OPTO_GND</strong></td>
+  <td>光耦觸發回路 GND</td>
+  <td>接 buffer/Pico 電源 GND</td>
+</tr>
+<tr>
+  <td style="text-align:right">6</td>
+  <td>棕</td>
+  <td>GND</td>
+  <td>相機非隔離電源 GND</td>
+  <td>這版<strong>不接</strong></td>
+</tr>
+</tbody>
+</table>
+<p>相機 OPTOIN: HIGH 2.6–30V，規格輸入電流 3.5–7mA。官方注意：<strong>先接 OPTO_GND，再把電壓送到 GPIO</strong>。對不同 firmware / 電源方式再核對官方版本。</p>
+<h2>C. RP2350 與緩衝器腳位、元件配置</h2>
+<p><strong>Pico 2</strong>：USB 接電腦；板上 <code>GP2</code>（實體 4 號腳）為 PWM；<code>VBUS</code>（40號腳）是 USB 提供的 5V（若未 USB 供電，不能假設有 5V）；<code>GND</code>（例如 38號腳）為參考電位。不要把 5V 加到 RP2350 的 3.3V GPIO。</p>
+<p><strong>SN74AHCT125N DIP14</strong>：VCC=pin14（4.5~5.5V）、GND=pin7；1OE=pin1（低有效）、1A=pin2、1Y=pin3；2OE=pin4、2A=pin5、2Y=pin6。晶片 TTL 相容輸入：<code>VIH≥2.0V</code>，可接受 Pico 3.3V 高準位；單通道 <code>|IOH|</code>、<code>IOL</code> 設計保證級距約 8mA，足以<strong>單獨驅動一台</strong>規格 3.5–7mA 的光耦輸入，但仍需<strong>上機量電流</strong>。</p>
+<p><strong>連線表</strong>：</p>
+<table>
+<thead>
+<tr>
+  <th>從哪裡</th>
+  <th>到哪裡</th>
+  <th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Pico VBUS pin40 (USB 5V)</td>
+  <td>SN74AHCT125N pin14</td>
+  <td>供電 5V；須確保 USB 電流餘量</td>
+</tr>
+<tr>
+  <td>Pico GND pin38</td>
+  <td>SN74AHCT125N pin7</td>
+  <td>共地</td>
+</tr>
+<tr>
+  <td>Pico GP2 pin4</td>
+  <td>SN74AHCT125N pin2 <strong>和</strong> pin5</td>
+  <td>同一 PWM 脈衝輸入兩個 channel，免除不同 GPIO 頻率/相位誤差</td>
+</tr>
+<tr>
+  <td>SN74AHCT125N pin1、pin4</td>
+  <td>GND</td>
+  <td>啟用 1Y、2Y。通電重置可選 10kΩ 上拉到 VCC + MCU 拉低才 enable，避免上電毛刺</td>
+</tr>
+<tr>
+  <td>SN74AHCT125N pin3 → 100Ω</td>
+  <td>Camera A pin2 (OPTOIN)</td>
+  <td>5V rising edge 觸發</td>
+</tr>
+<tr>
+  <td>SN74AHCT125N pin6 → 100Ω</td>
+  <td>Camera B pin2 (OPTOIN)</td>
+  <td>同相 5V rising edge 觸發</td>
+</tr>
+<tr>
+  <td>Camera A pin5（OPTO_GND）</td>
+  <td>Buffer GND</td>
+  <td>光耦輸入回路</td>
+</tr>
+<tr>
+  <td>Camera B pin5（OPTO_GND）</td>
+  <td>Buffer GND</td>
+  <td>光耦輸入回路</td>
+</tr>
+<tr>
+  <td>SN74AHCT125N pin14 ↔ pin7</td>
+  <td>0.1μF ceramic</td>
+  <td>晶片旁去耦</td>
+</tr>
+<tr>
+  <td>SN74AHCT125N unused channels</td>
+  <td>/OE=HIGH，輸入=固定電位</td>
+  <td>禁止浮接</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意 OE 上拉的選擇：</strong>最小接線可把 1OE、2OE 直接接 GND，通電時相機觸發可能有<strong>上電暫態</strong>。正式版加入上電保持關閉電路（10kΩ 上拉 VCC + 專用邏輯使能）；其中 <strong>Pico 3.3V GPIO 不可直接拉低 5V OE</strong>，要再加 5V 容忍的 open-drain transistor/光耦。上表的簡版以 USB 開機完成後啟動取像，不以單一誤觸發為安全關鍵。</p>
+<h2>D. 硬體時序圖與 500Hz 波形</h2>
+<p><code>firmware/pico2_trigger.py</code> 以 MicroPython 的 <code>machine.PWM</code> 讓硬體 PWM 在 GP2 輸出<strong>500Hz</strong>，週期 2ms、占空比約 25%。它不是靠 Python <code>sleep_us()</code> 每次翻轉，所以長時間 jitter 通常更小。</p>
+<pre><code class="language-text">時間 t:    0       0.5        2.0      2.5        4.0 ms
+GP2      ┌─────┐              ┌─────┐
+         │HIGH │              │HIGH │
+       ──┘     └──────────────┘     └──────────
+相機 A:   ↑ exposure           ↑ exposure
+相機 B:   ↑ exposure           ↑ exposure
+</code></pre>
+<p>使用相機韌體 <strong>TriggerSelector=FrameStart、TriggerSource=Line0、TriggerActivation=RisingEdge、TriggerMode=On</strong>。曝光先設 50μs。相機 <code>522FPS</code> 是官方最高能力，所以 500Hz 留下小幅餘量，但<strong>硬體 trigger 是否能在指定曝光/影像讀出條件下保持全速仍須實測</strong>。</p>
+<h3>驗證順序</h3>
+<ol>
+<li>萬用表確認 Pico VBUS 對 GND ≈5V，GP2 對 GND PWM 平均電壓並不能代表最高準位。</li>
+<li><strong>用示波器</strong>量 buffer pin3/pin6 應看到約 5V、500Hz 的相同邊緣。使用兩通道以 rising-edge 相位差測 skew，短線並列、兩輸出各自負載，目標差值 &lt;100µs（先求能用，之後追求更低）。</li>
+<li>接相機前先以阻抗/電流測試驗證各自光耦的 3.5–7mA 範圍；不要嘗試把兩個相機直接並在同一個 buffer 腳位。</li>
+<li><strong>先接 OPTO_GND</strong>，再接各自的 OPTOIN；相機另用 USB3 上電。</li>
+<li>在 Spinnaker SpinView 設外部觸發，先用 10Hz 測試；成功後再改 500Hz。檢查 FrameID、timestamp 與 dropped images。</li>
+<li>長時間 500Hz 取像測試，確認丟幀率、曝光時間、RAM 和 CPU 溫度。</li>
+</ol>
+<h2>E. 不應混淆四種「同步」</h2>
+<ol>
+<li><strong>同時曝光</strong>：同一條 Pico 硬體 PWM 邊緣，A/B trigger mode。</li>
+<li><strong>匹配影格</strong>：以 exposure sequence / frame ID 配對，不是讓兩支 USB 取像執行緒誰先到就配誰。</li>
+<li><strong>主機時間</strong>：相機自己的硬體時鐘不一定同源，須標定相機 timestamp 到 host monotonic clock 的 offset/drift。</li>
+<li><strong>AR 時間</strong>：頭部定位姿態需要預測到實際渲染的時刻，主機時鐘/眼鏡時鐘要用有誤差模型的對時方式。</li>
+</ol>
+<p>「兩台共用 trigger」能達成第 1 點，<strong>不能自動解決第 2–4 點</strong>。</p>
+<h2>F. 人體與球場安全</h2>
+<ul>
+<li>Pico/USB 5V 低壓電路仍應裝入盒內，別讓球打到裸露金屬；接地、絕緣與線材固定不可省。</li>
+<li>不要把頻閃燈直接朝人眼打，也不要用雷射；高速測量可以使用連續 DC LED 先做出短曝光清晰度。</li>
+<li>相機/腳架放在不會被球員撞倒的位置；避免接線橫跨行走通道。</li>
+<li>戴眼鏡走動之前先確認透明視野、鏡架固定、防撞及萬一 AR 失效的情況。正式多人練球先不使用頭盔式純影像 passthrough XR 設備。</li>
+</ul>
+</section><section id="chapter5" class="chapter" aria-label="Python → 工業攝影機 → Unity AR 的軟體工程規格"><h1>Python → 工業攝影機 → Unity AR 的軟體工程規格</h1>
+<h2>1. 系統分層及實作現況</h2>
+<pre><code class="language-text">[相機 A/B] —PySpin/Spinnaker—&gt; [capture + timestamp]
+                                   │
+                                (queue)
+                                   │
+                                   ▼
+                         [ball / marker detector]
+                                   │
+                       [stereo triangulate + pose]
+                                   │
+                          [Kalman / omega / quality]
+                                   │
+                            [UDP JSON protobuf未來]
+                                   │
+                    [Unity/OpenXR (XREAL/Magic Leap)]
+                                   │
+                 [table-world alignment + predicted pose]
+                                   │
+                              [arrow+RPM HUD]
+</code></pre>
+<p>目前實際寫好且通過單元測試：<strong>相機 pinhole 幾何 / 雙目 DLT 三角化 / Kabsch 姿態 / SO(3) 角速度 / RPM / Kalman / 簡化飛行 RK4 / 合成資料測試 / UDP 封包</strong>。</p>
+<p>另附帶但<strong>尚未在實體攝影機及 AR 眼鏡上測過</strong>：PySpin 觸發取像測試、棋盤格雙目標定、橘球雙影片辨識、Pico PWM、Unity C# UDP 顯示。<strong>完全自動辨識球面標記 ID、真實普通球旋轉辨識、AR 世界定位整合都尚未完成</strong>，不能宣稱即插即用。</p>
+<h2>2. 本地安裝（Windows + VS Code）</h2>
+<p>在終端機執行：</p>
+<pre><code class="language-powershell">cd SPIN_AR_工程研究_V3
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python scripts/demo_synthetic.py
+python -m pytest -q
+</code></pre>
+<p>Mac/Linux：</p>
+<pre><code class="language-bash">cd SPIN_AR_工程研究_V3
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/demo_synthetic.py
+pytest -q
+</code></pre>
+<p>預期測試輸出：約 3,224RPM 的合成真值，程式估計接近這個值；本次環境的合成例子平均約 3,232RPM，桌球球心平均三維誤差約 0.37mm（<strong>這是合成相機影像+理想標記 ID 的測試，不是任何真實設備精度</strong>）。</p>
+<h2>3. 檔案導覽</h2>
+<table>
+<thead>
+<tr>
+  <th>檔案</th>
+  <th>作用</th>
+  <th>狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>src/spinar/geometry.py</code></td>
+  <td>pinhole / 畸變 / DLT 雙目三角化</td>
+  <td>已單元測試</td>
+</tr>
+<tr>
+  <td><code>src/spinar/spin.py</code></td>
+  <td>Kabsch、SO3 log、RPM、混合旋轉分類</td>
+  <td>已單元測試</td>
+</tr>
+<tr>
+  <td><code>src/spinar/tracking.py</code></td>
+  <td>6D Kalman 位置/速度</td>
+  <td>已單元測試</td>
+</tr>
+<tr>
+  <td><code>src/spinar/physics.py</code></td>
+  <td>RK4、阻力、Magnus 示意</td>
+  <td>已單元測試</td>
+</tr>
+<tr>
+  <td><code>src/spinar/packet.py</code></td>
+  <td>JSON Schema 1 傳輸</td>
+  <td>已單元測試</td>
+</tr>
+<tr>
+  <td><code>scripts/demo_synthetic.py</code></td>
+  <td>合成 p/v/ω/雙目影像 + UDP</td>
+  <td>已實際跑通</td>
+</tr>
+<tr>
+  <td><code>scripts/calibrate_stereo.py</code></td>
+  <td>雙棋盤照片得 K、D、A→B 外參</td>
+  <td>未實體測試</td>
+</tr>
+<tr>
+  <td><code>scripts/align_table_world.py</code></td>
+  <td>把 A 相機座標系對齊桌子世界座標</td>
+  <td>未實體測試</td>
+</tr>
+<tr>
+  <td><code>scripts/replay_stereo_video.py</code></td>
+  <td>雙同步影片橘球追蹤；<strong>無 RPM</strong></td>
+  <td>未實體測試</td>
+</tr>
+<tr>
+  <td><code>scripts/capture_pyspin.py</code></td>
+  <td>FLIR SDK 相機抓圖與 timestamp bring-up</td>
+  <td>需硬體和 PySpin</td>
+</tr>
+<tr>
+  <td><code>firmware/pico2_trigger.py</code></td>
+  <td>RP2350 共用硬體 PWM 500Hz</td>
+  <td>需 Pico 2</td>
+</tr>
+<tr>
+  <td><code>unity/SpinARReceiver.cs</code></td>
+  <td>Unity 接 UDP 更新球位、箭頭和 RPM</td>
+  <td>需 Unity/OpenXR 與手動 anchor</td>
+</tr>
+<tr>
+  <td><code>index.html</code></td>
+  <td>舊 V2 3D 球桌互動概念展示</td>
+  <td>可用 GitHub Pages</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 真相機校正流程</h2>
+<h3>4.1 A/B 內參與相對外參</h3>
+<p>印出例如內角點 <strong>9×6</strong>，每小格實體邊長 25mm 的棋盤格（正確的 cols/rows 是「內角點數」）。將實體棋盤放在 A/B 共同視場內，變換多種方向和距離，<strong>同時拍攝每一對校正畫面</strong>。至少 12對有效姿態，建議 20–40對，避免所有棋盤都平行桌面。</p>
+<pre><code class="language-bash">python scripts/calibrate_stereo.py \
+  --left 'data/calib/A/*.png' \
+  --right 'data/calib/B/*.png' \
+  --cols 9 --rows 6 --square-m 0.025 \
+  --out config/stereo.npz
+</code></pre>
+<p>腳本會執行 <code>cv2.findChessboardCornersSB</code> → <code>cv2.calibrateCamera</code>×2 → <code>cv2.stereoCalibrate(CALIB_FIX_INTRINSIC)</code>。輸出初始 <code>world</code> 其實是 <strong>相機 A 的座標系</strong>；<strong>不能</strong>直接拿它去對 AR 球桌座標。</p>
+<h3>4.2 對齊桌球桌世界座標（這步非常重要）</h3>
+<p>在球桌邊架設<strong>6個以上可精確定位</strong>的可辨識參考點，包含<strong>不共面</strong>的點（例如兩處有不同高度的 AprilTag/棋盤標記支架），記錄它們在 W 座標中的 <code>[x,y,z]</code> 和 A 相機對應影像的 <code>[u,v]</code>，存為 <code>config/table_points.json</code>：</p>
+<pre><code class="language-json">{
+ &quot;world_points_m&quot;: [[-1.37,-0.7625,0.0],[-1.37,0.7625,0.0],[1.37,-0.7625,0.0],
+                    [1.37,0.7625,0.0],[-0.5,-0.6,0.35],[0.5,0.6,0.45]],
+ &quot;pixels_A&quot;: [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]
+}
+</code></pre>
+<p><strong>上述像素全部是佔位符，必須根據真實 A 相機校正照片逐點替換！</strong> 不然解出來的姿態完全錯誤。</p>
+<pre><code class="language-bash">python scripts/align_table_world.py \
+  --calib config/stereo.npz --points config/table_points.json \
+  --out config/stereo_table.npz
+</code></pre>
+<p>腳本先求 <code>X_A=R_AW X_W + t_AW</code>，再以先前得到的 <code>X_B=R_BA X_A+t_BA</code> 推出 <code>R_BW=R_BA R_AW</code>, <code>t_BW=R_BA t_AW+t_BA</code>。完成後 <code>p_W</code> 才是真正以桌面為原點的米數。</p>
+<h2>5. 真實相機連線/擷取驗證</h2>
+<p>安裝 <strong>Teledyne Spinnaker SDK</strong>、相容的 <code>PySpin</code> Python binding（不是一般 pip <code>spinnaker</code> 同名套件），並透過 SpinView 能同時讀出兩台相機。確保 Pico 500Hz 波形已示波器驗證。</p>
+<pre><code class="language-bash">python scripts/capture_pyspin.py --out captured --frames 12 --exposure-us 50
+</code></pre>
+<p>程式將 <code>TriggerMode Off → FrameStart + Line0 + RisingEdge → On</code>，讓兩台在硬體訊號下取像；把最多 12 個圖像各自存檔並記錄 camera timestamp / host 時間。<strong>這只是 bring-up，不能作為 500FPS 長時間錄影的最終擷取架構</strong>，因為逐幀寫 PNG 會堵塞串流。</p>
+<p>正式版用 producer/consumer ring buffer、多執行緒、高優先權影像擷取與 C++/CUDA 快速推論。以硬體 timestamp/FrameID 對齊，<strong>不能以程式同一輪取得的兩張影格就當成同時曝光</strong>。</p>
+<h2>6. 雙影片位置 + 速度基礎原型</h2>
+<p>假設已準備等影格率、同步裁切的兩個橘球影片：</p>
+<pre><code class="language-bash">python scripts/replay_stereo_video.py \
+   --a data/A.mp4 --b data/B.mp4 \
+   --calib config/stereo_table.npz --fps 240 \
+   --out results.jsonl
+</code></pre>
+<p>步驟：HSV 區分橘球、連通區域與圓形輪廓，<code>triangulate_two</code> 得 3D p，卡爾曼得到 3D v。<strong>它不會得到 ω / RPM。</strong>真實桌球常有遮擋與誤檢；此原型只取最大橘色候選物，不支援多桌、濾鏡、白球，<strong>不應當作實際球場精度宣稱</strong>。</p>
+<h2>7. 真正的旋轉量測軟體下一步怎麼寫？</h2>
+<p><strong>要完成的核心演算法（尚未提供全自動版）：</strong></p>
+<ol>
+<li><strong>Surface feature detector</strong>：在已知球圓框中偵測非對稱點/商標。初期用對比鮮明的不重複點圖案（像黑點形狀/大小不同）。</li>
+<li><strong>Feature ID association</strong>：跨影格、跨相機決定哪個點對應球面哪個標記（可用 Hungarian assignment、幾何 gating、RANSAC、時間連續性）。同 ID 才能三角化。</li>
+<li><strong>Pose estimator</strong>：同一個時間窗以 <code>solvePnP</code> 或三角化後 <code>kabsch_pose</code> 求 <code>R(t),p(t)</code>。</li>
+<li><strong>Angular estimator</strong>：<code>ω=Log(R_{k+1}R_k^T)/Δt</code>；超過角度 alias 門檻，放棄顯示或透過多幀全域最佳化辨識。</li>
+<li><strong>Uncertainty estimator</strong>：標記少、商標轉背面時，向外送 <code>spin_valid=false</code>，保留球位置數據。</li>
+<li><strong>Integrated fusion</strong>：用多幀/擴展卡爾曼、碰撞偵測、球體動力模型優化；建立與旋轉馬達的真值比較資料集。</li>
+</ol>
+<p>這些是明確的工程待辦，和本 ZIP 可立即運行的<strong>合成 marker-ID 已知</strong> demo 不同。</p>
+<h2>8. Unity/OpenXR AR 接收端</h2>
+<p>在 Unity 建立 <code>TableWorldAnchor</code> 和 <code>BallMarker</code> GameObject（球圖示/文字），將 <code>unity/SpinARReceiver.cs</code> 放進 <code>Assets/Scripts/</code>，掛在空 GameObject 上，設定引用欄位與監聽端口 <code>5055</code>。桌面錨點要由 <strong>AprilTag/平面參考點</strong> 實際求 <code>T_AR_W</code>，開發初期也可人工調整錨點以確認 UDP 資料流；<strong>目前 C# 範例沒有自動偵測 AprilTag，也沒有實作對應裝置的 SDK 初始化</strong>。</p>
+<p>PC 端發送合成資料：</p>
+<pre><code class="language-bash">python scripts/demo_synthetic.py --udp 192.168.1.50:5055
+</code></pre>
+<p>IP 換成眼鏡/Android Unity 裝置的區網 IP。注意：現有 demo 只連續送<strong>12個封包，總時間不到 1 秒</strong>，因此 Unity 會在超時後隱藏標記；這是設計的 safety gate，不是壞掉。真正線上服務需以持續高頻狀態封包發送。</p>
+<p><strong>XREAL SDK</strong>：Air 2 Ultra 可取得 6DoF、image tracking、spatial anchor；但兩個環境感測器<strong>不是對外提供一般 RGB 錄影的相機</strong>。若需要直接觀測 AprilTag，先確認 image tracking 在所選 XREAL SDK / Android 主機與開發版本的 API 是否支持你要的 fiducial；否則使用裝置支援的空間錨點或轉 Magic Leap 2 API。App 不是只靠開啟眼鏡的「投放電腦螢幕」就能完成空間疊加。</p>
+<h2>9. 系統拆分、併發、API版本與記錄</h2>
+<p>正式版推薦結構：</p>
+<pre><code class="language-text">capture/  ring-buffer 並行 A/B
+vision/   ball segmentation, surface keypoint model
+stereo/   rectification, triangulation, covariance
+spin/     Kabsch/SO3/PnP, alias detection
+fusion/   Kalman/EKF, bounce state machine
+ar/       calibration, pose prediction, HUD
+network/  UDP dev / reliable control channel / clock calibration
+metrics/  synchronized timestamps, drop %, reprojection errors, latency
+</code></pre>
+<p>每次 API 增加欄位請增加 <code>schema</code> 或明確的版本相容策略。別把攝影機影像錄到 GitHub 儲存庫（大檔案和私人場地畫面需要隱私處理）；儲存測試資料的子集、可重製腳本、性能測試數字即可。</p>
+<h2>10. GitHub Pages 與真實硬體服務分開</h2>
+<p>GitHub Pages 只能託管 <strong>HTML/CSS/JS 的靜態展示</strong>。即時攝影機 PySpin、桌上運算、Unity 頭戴顯示必須在各自實體設備上執行，無法讓 GitHub Pages 在雲端直接讀你 USB3 攝影機。可以在 Pages 放錄製資料與模擬器；若未來想在網頁顯示真實追蹤，可另建 WebSocket server，務必做身分驗證、HTTPS 和隱私控制。</p>
+</section><section id="chapter6" class="chapter" aria-label="測試計畫、驗收指標、風險紀錄"><h1>測試計畫、驗收指標、風險紀錄</h1>
+<h2>1. 每一階段都要有真值（Ground Truth）</h2>
+<ul>
+<li><strong>位置真值</strong>：靜態已知座標的 40mm 球座、CNC 定位平台或量尺三維固定框架。比對 A/B 估計位置，統計 XYZ 絕對誤差及 Euclidean error。</li>
+<li><strong>速度真值</strong>：線性移動平台、已知長度/光電門計時；之後使用專業運動攝影外部參考。</li>
+<li><strong>旋轉真值</strong>：低速安全旋轉台 + 編碼器（如有孔霍爾感測/光電編碼）測量轉盤角速度；使用有護罩的固定夾具。球體固定的旋轉台仍不代表高速飛球完全一致，後期應進行動態測試。</li>
+<li><strong>同步真值</strong>：兩攝影機對同一個 LED 短脈衝取像，對比事件在各幀的 offset；示波器檢查觸發沿 skew。</li>
+<li><strong>AR 真值</strong>：固定球座和已知 AprilTag 位置，測量眼鏡視角下的虛像與真球偏移；不同頭位、不同球距重複測試。</li>
+</ul>
+<h2>2. 每次實驗至少記錄以下欄位</h2>
+<pre><code class="language-text">experiment_id
+camera_model_A, camera_model_B, lens_focal_mm, exposure_us
+hardware_trigger_hz, frame_count_A, frame_count_B, dropped_frame_pct
+calibration_rms_px, reprojection_rms_px, triangulation_ray_angle_deg
+ball_color, marker_pattern_version, lighting_lux, ball_distance_m
+position_error_mm, speed_error_m_s, spin_error_rpm, spin_axis_error_deg
+capture_ns, estimate_ns, send_ns, display_ns, total_latency_ms
+AR_world_registration_error_mm, confidence, user_readability_rating
+</code></pre>
+<p>時間 <code>ns</code> 必須換算到同一時鐘基準才能直接相減。沒有外部真值時，只能寫「相對校正 / 合成資料誤差」，不能寫「真實準確度」。</p>
+<h2>3. 量化指標與計算公式</h2>
+<p>位置誤差：<code>e_p=||p_pred − p_true||</code>。</p>
+<p>速度誤差：<code>e_v=||v_pred − v_true||</code>。</p>
+<p>轉速誤差：<code>e_rpm=|RPM_pred−RPM_true|</code>; 相對誤差 <code>% = 100 e_rpm / max(RPM_true, eps)</code>，真值趨近0時改用絕對誤差。</p>
+<p>旋轉軸角度：<code>e_axis=acos(clip(ω_pred·ω_true/(||ω_pred||||ω_true||),−1,1))</code>（換成角度）；若 ω≈0 不定義軸角度。</p>
+<p>可見率：<code>n_valid_spin / n_ball_appeared_in_gate</code>，另記錄「錯誤卻仍顯示 RPM」的<strong>false-confident rate</strong>，這項對回球輔助尤其關鍵。</p>
+<p>延遲：<code>latency = t_photon_display − t_middle_of_exposure</code>，相機取像 SDK 回傳時間不能當作曝光時刻；若無法量 display photon，先以高速參考相機/光電二極體建立近似測量。</p>
+<h2>4. Go / No-Go 決策條件（提案值，須隨測試更新）</h2>
+<table>
+<thead>
+<tr>
+  <th>階段</th>
+  <th>Go 標準（提案）</th>
+  <th>若失敗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>G0</td>
+  <td>合成 3D 定位誤差 &lt;1mm、SO3/RPM 誤差 &lt;1%，單元測試全過</td>
+  <td>修幾何、公式、單位</td>
+</tr>
+<tr>
+  <td>G1</td>
+  <td>靜態球位置 P95 &lt;10mm，兩相機同步 skew &lt;100µs</td>
+  <td>重新標定、調整基線/觸發</td>
+</tr>
+<tr>
+  <td>G2</td>
+  <td>特殊點球在量測區內 RPM P95 &lt;15%、軸角 P95 &lt;20°，&gt;80% 有效</td>
+  <td>追加照明、視場、改 marker/演算法</td>
+</tr>
+<tr>
+  <td>G3</td>
+  <td>顯示端到端 latency P95 &lt;50ms，沒有高信心卻錯誤的「假 RPM」</td>
+  <td>關閉顯示、優化處理與時間同步</td>
+</tr>
+<tr>
+  <td>G4</td>
+  <td>固定球座 AR 球旁標記誤差 P95 &lt;25mm、不同位置可穩定重定位</td>
+  <td>眼鏡 6DoF、顯示外參、錨點重新標定</td>
+</tr>
+<tr>
+  <td>G5</td>
+  <td>普通商標球在指定場景能給可靠旋轉；多種旋轉、不同姿態有資料</td>
+  <td>先維持特殊球訓練模式，改研究事件攝影機</td>
+</tr>
+</tbody>
+</table>
+<p>G1/G2 指標只針對<strong>指定量測區與實驗條件</strong>，不可當成「所有球種/所有光照/所有位置」保證。</p>
+<h2>5. 建議時間表（依能力而非硬猜日期）</h2>
+<ul>
+<li><strong>Sprint 1：1–2週研究練習</strong>：跑合成模型、完成固定球座測距、搞懂像素/焦距/深度；GitHub Pages 公開工程資料。</li>
+<li><strong>Sprint 2：2–4週硬體</strong>：借兩台 global shutter 相機、安裝 Spinnaker、Pico 同步、做內參/雙目/桌面外參校正。</li>
+<li><strong>Sprint 3：3–6週位置/速度</strong>：錄影回放、Kalman、球路與碰桌偵測、丟幀與延遲紀錄。</li>
+<li><strong>Sprint 4：4–8週旋轉研究</strong>：非對稱 marker-ball、label assignment、Kabsch/solvePnP、GT轉速與 RPM 定量對照。</li>
+<li><strong>Sprint 5：4–8週 AR</strong>：6DoF SDK、世界座標對齊、光學顯示校正、半速安全試驗。</li>
+<li><strong>Sprint 6：長期開放課題</strong>：普通球 + 高速實戰 + 兩相機保留、視野擴展與成本下降。</li>
+</ul>
+<p>時間是規劃估算，不是交付承諾；實際進度受設備、測試場地與旋轉可觀測性決定。</p>
+<h2>6. 哪些失敗證明「A/B 兩台」不足？</h2>
+<ol>
+<li>同時在 A/B 畫面中球只有十多個像素，表面圖案不可辨識。</li>
+<li>需要的量測區範圍大於鏡頭能保有足夠像素的視場。</li>
+<li>無標記球轉動時，兩個攝影機的大部分影格都只有均勻白面或商標完全遮住。</li>
+<li>轉速高到逐幀比對產生無法解開的旋轉別名。</li>
+<li>即使變更角度和照明，仍無法同時達到足夠視野、表面細節和旋轉估計延遲。</li>
+</ol>
+<p>這時改<strong>A/B 兩台攝影機仍負責 p/v，增加一個獨立遠端旋轉感測模組</strong>是合理工程妥協，不代表原設計完全失敗。Sony Ace 2026 年的專業系統用 <strong>9 台影像相機＋3 套事件攝影系統</strong>，正好說明實戰級感測非常困難。</p>
+<h2>7. 研究報告應附上的圖表</h2>
+<ol>
+<li>相機 A/B 視場與 3D 視錐（與桌球真實尺寸同比例）。</li>
+<li>不同鏡頭球直徑像素 vs 覆蓋寬度（物理衝突）。</li>
+<li>位置真值/估計軌跡、P95 誤差直方圖。</li>
+<li>各旋轉 RPM 的估計曲線與錯誤棒、軸角誤差。</li>
+<li>每個處理模組耗時的 P50/P95/P99 延遲拆解。</li>
+<li>眼鏡 AR 偏移向量場（距離、頭角度、不同球區）。</li>
+<li>Fail cases：背光、遮擋、商標轉背面、球拍打到球、球離開視錐。</li>
+</ol>
+</section><section id="chapter7" class="chapter" aria-label="研究來源（以官方文件、公開論文為主）與可信範圍"><h1>研究來源（以官方文件、公開論文為主）與可信範圍</h1>
+<blockquote>
+<p>查核日期：2026-12-05。產品價格、SDK 支援及供貨可能改變，購買前要重新查官方頁面。</p>
+</blockquote>
+<h2>A. 核心論文與實際研究</h2>
+<ol>
+<li><strong>Sony AI Ace，Nature 2026</strong>：<code>https://www.nature.com/articles/s41586-026-10338-5</code>。9 台同步影像相機 + 3 套事件攝影系統；事件攝影機配合視線追蹤光學以估角速度。這是<strong>高階對照組，不是雙攝影機已成功的證據</strong>。Sony 官方補充 <code>https://ace.ai.sony/</code>、<code>https://ai.sony/archive/sony-ai-announces-breakthrough-research-in-real-world-artificial-intelligence-and-robotics</code></li>
+<li><strong>SpinDOE 研究</strong>：<code>https://arxiv.org/abs/2303.03879</code>。特殊標記球旋轉演算法，在 350fps 相機條件下報告最高 175rps。為標記式研發路線提供信心，但不代表白球商標與真實打球能無痛移植。搜尋開源實作：<code>https://github.com/cogsys-tuebingen/spindoe</code></li>
+<li><strong>Spinsight</strong>：<code>https://spinsight.com/</code>、<code>https://intercom.help/spinsight/en/articles/12638710-what-is-special-about-spinsight-balls</code>。已商業化使用特殊球面點狀標記量轉速，顯示<strong>特徵可觀測</strong>的重要性。</li>
+<li><strong>AprilTag 3 GitHub</strong>：<code>https://github.com/AprilRobotics/apriltag</code>。桌邊座標錨點與 6DoF 標定候選。不是球面旋轉測量工具。</li>
+</ol>
+<h2>B. 工業高速相機與 GPIO</h2>
+<ol start="5">
+<li><strong>Teledyne FLIR BFS-U3-04S2M-C 產品頁</strong>：<code>https://www.teledynevisionsolutions.com/products/blackfly-s-usb3/?model=BFS-U3-04S2M-C</code>。IMX287，720×540，522FPS，monochrome，global shutter，C-mount，USB3，hardware trigger，網頁曾標 US$361（未含配件）。</li>
+<li><strong>FLIR 該型號 performance spec</strong>：<code>https://softwareservices.flir.com/BFS-U3-04S2/latest/Model/spec.html</code>。</li>
+<li><strong>FLIR 6pin GPIO PIN and voltage</strong>：<code>https://softwareservices.flir.com/BFS-U3-04S2/latest/40-Installation/InputOutputControl.htm</code>。最需要核對實體接頭方向與 pin 2/5：OPTOIN、OPTO_GND；官方 pin1 是 V_AUX 8–24V。</li>
+<li><strong>FLIR GPIO 電特性與先接地警示</strong>：<code>https://softwareservices.flir.com/BFS-U3-04S2/latest/40-Installation/ElectricalGPIO.htm</code></li>
+<li><strong>Spinnaker Python SDK Quickstart</strong>：<code>https://softwareservices.flir.com/Spinnaker/4.4/getting-started/python.html</code>。有 <code>PySpin</code>、<code>TriggerMode</code>、<code>Line0</code> 使用範例。</li>
+</ol>
+<h2>C. IC、AR 軟體和物理標準</h2>
+<ol start="10">
+<li><strong>Raspberry Pi Pico 2 官方 pinout</strong>：<code>https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html</code>。Pico 2 採 RP2350，VBUS 為 USB 5V，GPIO 為 3.3V。</li>
+<li><strong>Texas Instruments SN74AHCT125 / SN74AHCT125N</strong>：<code>https://www.ti.com/product/SN74AHCT125</code>、<code>https://www.ti.com/product/SN74AHCT125/part-details/SN74AHCT125N</code>。5V 供電 TTL-compatible buffer，data sheet 有完整 DIP14 腳位和電流界限。</li>
+<li><strong>XREAL SDK compatibility</strong>：<code>https://docs.xreal.com/XREALDevices/Compatibility</code>。Air 2 Ultra 的 6DoF、plane/image tracking、spatial anchors 與相容手機範圍；Air 2/Air 2 Pro 主要為 3DoF，不可混為一談。</li>
+<li><strong>XREAL Air 2 Ultra developer intro</strong>：<code>https://developer.xreal.com/</code>。內建環境感測器<strong>不等同一般可錄影的 RGB 攝影機</strong>，需要 SDK 能力查核。</li>
+<li><strong>Magic Leap 2 Unity OpenXR</strong>：<code>https://developer-docs.magicleap.cloud/docs/category/unity-openxr/</code>。進階空間追蹤/marker 可用 API。</li>
+<li><strong>OpenCV calibrate + triangulation</strong>：<code>https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html</code>。官方 API 用途包括 <code>calibrateCamera</code>、<code>stereoCalibrate</code>、<code>triangulatePoints</code>、<code>solvePnP</code>。</li>
+<li><strong>ITTF Statutes 2026, Laws of Table Tennis 2.1–2.3</strong>：<code>https://documents.ittf.sport/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf</code>。桌面尺寸、網高、球直徑/質量。</li>
+<li><strong>NVIDIA Jetson</strong>：<code>https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/</code>，<code>https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/</code>。TOPS 與功耗依實際電源模式、模型稀疏條件而異，<strong>不是這套系統可達 FPS 的保證</strong>。</li>
+</ol>
+<h2>D. 尚待驗證、不能直接寫成事實的假設</h2>
+<ul>
+<li>A/B 兩台 522FPS 全速<strong>能否在普通球表面得出 3D ω</strong>：<strong>未驗證</strong>，且可能在視場與遮擋限制下不可行。</li>
+<li>目前 demo 的 0.37mm 誤差：<strong>理想化合成資料</strong>，與實體相機精度無關。</li>
+<li>FPGA、專用 AI 加速器、Jetson：<strong>不是第一版的必要條件</strong>。先用 CPU 實作、Profiler 找瓶頸。</li>
+<li>XREAL 的 6DoF + image tracking 足夠精準地把 RPM 貼在球上：<strong>待實驗</strong>，尤其 SLAM 世界坐標與外部攝影機世界坐標一致性。</li>
+<li>50ms 總延遲與 P95 位置/旋轉誤差：目前為<strong>工程指標提案，尚無實測背書</strong>。</li>
+<li>目前硬體同步器是設計方案，所附程式/電路<strong>尚未上機驗證</strong>。在確認電流、電源與啟動邏輯之前，不可直接拿昂貴相機測試。</li>
+</ul>
+</section><section id="chapter8" class="chapter" aria-label="設計決策、分階段成本與效能方案"><h1>設計決策、分階段成本與效能方案</h1>
+<h2>1. 為什麼這版選 FLIR IMX287，而不是直接買更高畫素？</h2>
+<p>你想讓 A/B 同時得出位置、速度及旋轉，有四個互相牽制的參數：</p>
+<ol>
+<li><strong>視野（FOV）越大</strong>，越能涵蓋整張球桌，但球在每幀所佔像素越少。</li>
+<li><strong>FPS 越高</strong>，連續旋轉的角度差越小，但曝光變短，電腦吞吐量要求越高。</li>
+<li><strong>短曝光</strong>使高速球更清楚，但需要更強、穩定的光線。</li>
+<li><strong>雙目基線越大</strong>，深度通常越敏感；但越容易遇到兩台看到球面<strong>不同半球</strong>、標記不共同可見的問題。</li>
+</ol>
+<p>因此 522FPS、720×540 是<strong>易取得、適合先做局部量測門</strong>的權衡，並不適合直接保證整張球桌上的所有普通球能辨識旋轉。</p>
+<h2>2. 三種方案比較</h2>
+<table>
+<thead>
+<tr>
+  <th>方案</th>
+  <th>A/B</th>
+  <th>外部運算</th>
+  <th>C / AR</th>
+  <th>能驗證的內容</th>
+  <th>高風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A 最低成本學習</td>
+  <td>借用 60–120FPS global shutter 兩台</td>
+  <td>現有PC CPU</td>
+  <td>先不用眼鏡</td>
+  <td>校正、雙目深度、球心/速度（低速）</td>
+  <td>高速旋轉通常不可行</td>
+</tr>
+<tr>
+  <td><strong>B 本版研究主線</strong></td>
+  <td><strong>2 × FLIR BFS-U3-04S2M-C 522FPS</strong></td>
+  <td>現有 PC + RP2350 同步</td>
+  <td>暫時不買；後期 XREAL Ultra</td>
+  <td><strong>局部量測門、特殊標記球旋轉</strong></td>
+  <td>單一商標/全桌覆蓋困難</td>
+</tr>
+<tr>
+  <td>C 高規進階</td>
+  <td>高速 1000–2000FPS ROI 或事件攝影機/追球光學，多視角</td>
+  <td>GPU / 專業 FPGA/主機</td>
+  <td>支援 6DoF 的 AR</td>
+  <td>普通球商標+即時 AR 的研究</td>
+  <td>成本、整合複雜度大</td>
+</tr>
+</tbody>
+</table>
+<p><strong>請不要把「有兩台」誤解成能直接利用兩台球心觀測解出 ω。</strong>第三步標記觀測才是旋轉辨識的資訊來源。</p>
+<h2>3. 預算初估和哪些錢現在不該花</h2>
+<p>以下僅表示採購規劃，未換算外幣、未包含台灣稅運和保固，也不是供應商報價：</p>
+<table>
+<thead>
+<tr>
+  <th>項目</th>
+  <th>成本參考</th>
+  <th>是否現在買</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2 × BFS-U3-04S2M-C</td>
+  <td>官方網頁曾標 <strong>US$361/台，共 US$722</strong></td>
+  <td>建議<strong>先借/租測試再買</strong></td>
+</tr>
+<tr>
+  <td>2 × 工業 C-mount 鏡頭</td>
+  <td>需依焦距、成像圈、光圈和解析力詢價</td>
+  <td>先借 8/12/16mm 試</td>
+</tr>
+<tr>
+  <td>Raspberry Pi Pico 2</td>
+  <td>台灣商店公開參考約 <strong>NT$350</strong></td>
+  <td>可先買，便宜且適合練習</td>
+</tr>
+<tr>
+  <td>SN74AHCT125N + R/C + GPIO/USB3 線材</td>
+  <td>請依件數實際詢價</td>
+  <td>同步測試時再買</td>
+</tr>
+<tr>
+  <td>高亮度連續 LED 燈 + 安全支架</td>
+  <td>需依場地和電源決定</td>
+  <td>先確認現有室內光是否可用</td>
+</tr>
+<tr>
+  <td>GPU / Jetson Orin NX</td>
+  <td>取決於模型推論和實測瓶頸</td>
+  <td><strong>先不要買</strong></td>
+</tr>
+<tr>
+  <td>XREAL Air 2 Ultra / Magic Leap 2</td>
+  <td>眼鏡/SDK/主機組合需核對相容表和供貨</td>
+  <td><strong>等 A/B spin 量測過關再買</strong></td>
+</tr>
+</tbody>
+</table>
+<p>購物資訊來自官方和經銷商資料的<strong>截面資訊</strong>，不能作為永久價格承諾。使用普通桌電而非一開始買 Jetson，是因為第一版瓶頸更可能是<strong>鏡頭/攝影機與球面可觀測性</strong>，不是 GPU TOPS。</p>
+<h2>4. 研究計畫需要可明確推翻假設</h2>
+<table>
+<thead>
+<tr>
+  <th>設計假設</th>
+  <th>如何做實驗驗證</th>
+  <th>若被推翻的替代方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A/B 同側有足夠共同球面</td>
+  <td>改變 baseline 0.4～1.6m，測每幀可共同見到幾個標記</td>
+  <td>改角度/標記圖案，或兩相機分別做 PnP 時間融合</td>
+</tr>
+<tr>
+  <td>522FPS 足夠追 6000RPM</td>
+  <td>旋轉台 1000、3000、6000RPM 對比光學編碼器</td>
+  <td>多幀全域估計、高 FPS ROI、事件攝影機</td>
+</tr>
+<tr>
+  <td>50µs 曝光看得清 2mm 標記</td>
+  <td>比較 blur pixel 和 marker-fit RMS</td>
+  <td>加亮連續光源、開大光圈、改善鏡頭</td>
+</tr>
+<tr>
+  <td>只有雙目即可可靠涵蓋常見落點</td>
+  <td>測球飛越量測門的比例（而非單次成功）</td>
+  <td>擴大 ROI/提高感測像素、額外定位相機</td>
+</tr>
+<tr>
+  <td>C 眼鏡 6DoF 足夠貼球顯示</td>
+  <td>已知球座的投影誤差 vs 位置/頭角度</td>
+  <td>更可靠錨點、重校正、改顯示方式放球側邊</td>
+</tr>
+</tbody>
+</table>
+<h2>5. 發表/專利層面的技術創新機會</h2>
+<ol>
+<li>對固定 A/B 相機在<strong>受限預算下的最佳擺位</strong>：最大化共同球面標記可見率與雙目測距精度。</li>
+<li><strong>基於不確定度的 AR UI</strong>：旋轉無法可靠估計時不顯示錯的 RPM，而是顯示「未知／置信度」。</li>
+<li><strong>延遲補償 + 頭部預測</strong>：把主機運動狀態預測到實際顯示時刻，並利用眼鏡最新 pose 對位。</li>
+<li>對側下旋、側上旋、勾手發球的不同視覺化提示測試：比較球員辨識時間、接球表現、認知負荷。</li>
+<li><strong>普通球的表面特徵間歇可見性</strong>：如何使用少量商標片段、事件攝影機或強先驗跨時間估計旋轉，且提供可校準信心度。</li>
+</ol>
+<p>這些是「值得研究」的方向，<strong>不代表新穎性/專利性已經確立</strong>；正式寫論文仍需全面先前技術檢索與實驗比較。</p>
+</section></main></div><script>
+(function(){
+const input=document.getElementById('search');
+const chapters=[...document.querySelectorAll('.chapter')];
+const status=document.getElementById('searchStatus');
+input.addEventListener('input',()=>{
+ const q=input.value.trim().toLocaleLowerCase();let shown=0;
+ chapters.forEach(el=>{const match=(!q || el.textContent.toLocaleLowerCase().includes(q));el.classList.toggle('hide',!match);if(match)shown++;});
+ status.textContent=q ? `顯示 ${shown} / ${chapters.length} 章；清除搜尋即可全部顯示。` : '完整顯示所有章節';
+});
+})();
+</script></body></html>

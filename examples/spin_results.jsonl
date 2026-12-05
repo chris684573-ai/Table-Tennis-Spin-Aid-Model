@@ -1,0 +1,12 @@
+{"t_s": 0.0, "center_m": [-0.11995, 1e-05, 0.3], "markers": 8, "marker_fit_m": 0.0003394, "reprojection_px": 0.0146, "omega_rad_s": null, "rpm": null}
+{"t_s": 0.002, "center_m": [-0.10195, 0.00063, 0.3011], "markers": 8, "marker_fit_m": 0.0002076, "reprojection_px": 0.0109, "omega_rad_s": [38.8, 321.018, 100.728], "rpm": 3234.2}
+{"t_s": 0.004, "center_m": [-0.08398, 0.00143, 0.30199], "markers": 8, "marker_fit_m": 0.0001882, "reprojection_px": 0.0105, "omega_rad_s": [39.276, 320.825, 97.037], "rpm": 3222.6}
+{"t_s": 0.006, "center_m": [-0.06601, 0.00205, 0.30301], "markers": 8, "marker_fit_m": 0.0002211, "reprojection_px": 0.0292, "omega_rad_s": [43.999, 318.652, 100.226], "rpm": 3217.4}
+{"t_s": 0.008, "center_m": [-0.04799, 0.00276, 0.30396], "markers": 8, "marker_fit_m": 0.0002317, "reprojection_px": 0.0126, "omega_rad_s": [40.717, 320.307, 101.833], "rpm": 3233.0}
+{"t_s": 0.01, "center_m": [-0.03002, 0.00349, 0.30496], "markers": 8, "marker_fit_m": 0.0001848, "reprojection_px": 0.0255, "omega_rad_s": [36.673, 319.812, 99.25], "rpm": 3216.8}
+{"t_s": 0.012, "center_m": [-0.01196, 0.00419, 0.30599], "markers": 8, "marker_fit_m": 0.0002901, "reprojection_px": 0.0346, "omega_rad_s": [44.987, 320.417, 101.859], "rpm": 3239.3}
+{"t_s": 0.014, "center_m": [0.00603, 0.00489, 0.30705], "markers": 8, "marker_fit_m": 0.0002718, "reprojection_px": 0.0406, "omega_rad_s": [42.583, 319.061, 102.004], "rpm": 3224.5}
+{"t_s": 0.016, "center_m": [0.02401, 0.00545, 0.30816], "markers": 8, "marker_fit_m": 0.0002004, "reprojection_px": 0.0194, "omega_rad_s": [33.803, 319.321, 102.668], "rpm": 3219.2}
+{"t_s": 0.018000000000000002, "center_m": [0.042, 0.00636, 0.30892], "markers": 8, "marker_fit_m": 0.0001723, "reprojection_px": 0.0129, "omega_rad_s": [40.831, 317.843, 101.272], "rpm": 3209.3}
+{"t_s": 0.02, "center_m": [0.06003, 0.00714, 0.30994], "markers": 8, "marker_fit_m": 0.0001987, "reprojection_px": 0.0389, "omega_rad_s": [35.992, 323.004, 100.455], "rpm": 3248.4}
+{"t_s": 0.022, "center_m": [0.07796, 0.00749, 0.31112], "markers": 8, "marker_fit_m": 0.000234, "reprojection_px": 0.0208, "omega_rad_s": [44.323, 317.181, 98.987], "rpm": 3201.0}

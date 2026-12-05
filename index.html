@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-.header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 24px;border-bottom:1px solid #23384d;background:#0b1827}
+.header{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 24px;border-bottom:1px solid #23384d;background:#0b1827}
 .brand{display:flex;align-items:center;gap:13px}.brandmark{width:37px;height:37px;border-radius:11px;background:linear-gradient(135deg,#1f9c96,#355fba);display:grid;place-items:center;font-size:21px;font-weight:900}.brand h1{font-size:20px;letter-spacing:.5px;margin:0;line-height:1.1}.brand small{color:var(--sub);font-size:11px;letter-spacing:.1em}.badge{font-size:12px;color:#8ce7d6;border:1px solid #2f786f;background:#10352f;padding:5px 10px;border-radius:99px;white-space:nowrap}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 71px)}
 .workspace{min-width:0;padding:18px 18px 22px 22px}.viewbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 10px}.viewbar h2{font-size:15px;margin:0;font-weight:650}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button,.btn{background:#16263a;border:1px solid #2e4660;color:#c9d8e8;border-radius:7px;padding:6px 12px;transition:.18s}.tabs button:hover,.btn:hover{border-color:#6c96bb;color:white}.tabs button.active,.btn.primary{background:#1c615e;border-color:#31998d;color:#cafff4}
@@ -37,7 +37,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 </style>
 </head>
 <body>
-<header class="header"><div class="brand"><div class="brandmark">◉</div><div><h1>SPIN / AR</h1><small>STEREO MEASUREMENT A/B  ·  HEAD-POSE ALIGNMENT C</small></div></div><div class="badge">● V2 概念模型 · A/B 測球 · C 對位</div></header>
+<header class="header"><div class="brand"><div class="brandmark">◉</div><div><h1>SPIN / AR</h1><small>STEREO MEASUREMENT A/B  ·  HEAD-POSE ALIGNMENT C</small></div></div><div style="display:flex;align-items:center;gap:11px;flex-wrap:wrap"><a href="engineering.html" style="font-weight:750;color:#d3fff1;background:#214239;border:1px solid #397a6f;border-radius:9px;padding:7px 13px;text-decoration:none">📘 V3 完整工程設計書</a><div class="badge">● V2 概念模型 · A/B 測球 · C 對位</div></div></header>
 <div class="layout">
 <main class="workspace">
   <div class="viewbar"><h2>系統佈署｜3D 空間模型</h2><nav class="tabs" aria-label="觀察角度"><button data-view="orbit" class="active">自由旋轉</button><button data-view="top">俯視</button><button data-view="player">眼鏡 AR 視角</button><button data-view="side">側視</button><button id="resetBtn">重設</button></nav></div>
